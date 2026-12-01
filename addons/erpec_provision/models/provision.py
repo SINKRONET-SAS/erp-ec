@@ -16,6 +16,7 @@ import json
 from urllib.parse import urlsplit
 from odoo.addons.erpec_secrets import secret_store
 from datetime import timedelta
+from dateutil.relativedelta import relativedelta
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 from odoo.addons.erpec_suite.models.commercial import administrator
@@ -32,6 +33,33 @@ class Subscription(models.Model):
         self.check_capacity('companies', 1)
         job = self.env['erpec.provision']._request(self)
         return {'type':'ir.actions.act_window', 'res_model':'erpec.provision', 'res_id':job.id, 'view_mode':'form'}
+
+    def _payment_contract_digest(self):
+        """Huella de las condiciones acordadas; un pago solo se concilia si no cambiaron después de enviarlo a la pasarela."""
+        self.ensure_one()
+        self.invalidate_recordset()
+        if self.customer_id and self.starts_on_activation:
+            data = [self.company_id.id, self.customer_id.reference, self.plan_id.id, self.commercial_snapshot,
+                    self.billing_owner, self.billing_reference, self.authorization, self.renewal_of_id.id]
+        else:
+            data = [self.company_id.id, self.plan_id.id, str(self.starts_on), str(self.ends_on),
+                    self.billing_owner, self.billing_reference, self.authorization, self.commercial_snapshot, self.customer_id.id]
+        return hashlib.sha256(json.dumps(data, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+    def _settle_confirmed_payment(self):
+        """Autoriza el contrato y solicita su instancia tras un pago ya confirmado y conciliado por una pasarela.
+
+        Es la única ruta compartida por PayPhone y DEUNA: la pasarela verifica el cobro; el contrato no sabe de pasarelas.
+        """
+        self.ensure_one()
+        if self.customer_id and self.starts_on_activation:
+            today = fields.Date.today()
+            start = max(today, self.renewal_of_id.ends_on + timedelta(days=1)) if self.renewal_of_id else today
+            # El inicio relativo forma parte de las condiciones; se fija al conciliar el pago confirmado.
+            models.Model.write(self, {'starts_on': start, 'ends_on': start + relativedelta(months=self.commercial_snapshot['months']) - timedelta(days=1)})
+        self.action_activate()
+        if self.plan_id.erp and self.state == 'active':
+            self.env['erpec.provision']._request(self)
 
 class Provision(models.Model):
     _name = 'erpec.provision'

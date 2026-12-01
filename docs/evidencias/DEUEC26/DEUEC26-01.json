@@ -1,0 +1,25 @@
+{
+  "phase": "DEUEC26-01",
+  "modules": [
+    "erpec_suite",
+    "erpec_provision",
+    "erpec_payphone",
+    "erpec_selfservice"
+  ],
+  "exitCode": 0,
+  "testsReported": 60,
+  "failedTotal": 0,
+  "testsPerModule": {
+    "erpec_payphone": 32,
+    "erpec_provision": 4,
+    "erpec_selfservice": 29,
+    "erpec_suite": 15
+  },
+  "scope": "Base vacía aislada; respuestas simuladas; sin llamadas a DEUNA ni PayPhone; sin datos del piloto",
+  "sourceDataCopied": false,
+  "refactor": [
+    "erpec.subscription._settle_confirmed_payment",
+    "erpec.subscription._payment_contract_digest"
+  ],
+  "note": "Las pruebas HTTP usan un puerto libre propio; una primera ejecucion alcanzo por error otro servidor local y fallo 6 pruebas HTTP, causa corregida en scripts/verify-deuna.py. Sin cambios de comportamiento observables en PayPhone."
+}

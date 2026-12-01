@@ -1,10 +1,6 @@
 """Cobros PayPhone, confirmación remota y conciliación durable con la suite."""
-import hashlib
-import json
 import logging
 import uuid
-from datetime import timedelta
-from dateutil.relativedelta import relativedelta
 from decimal import Decimal
 from urllib.parse import urlsplit
 
@@ -240,15 +236,7 @@ class Payment(models.Model):
         self.invalidate_recordset()
 
     def _contract_digest(self):
-        contract = self.subscription_id
-        contract.invalidate_recordset()
-        if contract.customer_id and contract.starts_on_activation:
-            data = [contract.company_id.id, contract.customer_id.reference, contract.plan_id.id, contract.commercial_snapshot,
-                    contract.billing_owner, contract.billing_reference, contract.authorization, contract.renewal_of_id.id]
-            return hashlib.sha256(json.dumps(data, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
-        data = [contract.company_id.id, contract.plan_id.id, str(contract.starts_on), str(contract.ends_on),
-                contract.billing_owner, contract.billing_reference, contract.authorization, contract.commercial_snapshot, contract.customer_id.id]
-        return hashlib.sha256(json.dumps(data, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+        return self.subscription_id._payment_contract_digest()
 
     def action_prepare(self):
         self.ensure_one()
@@ -335,15 +323,7 @@ class Payment(models.Model):
             return
         if self._contract_digest() != self.contract_digest:
             raise ValidationError('PAYPHONE_CONTRACT_CHANGED: las condiciones cambiaron. Revisar manualmente; no se activó el servicio.')
-        contract=self.subscription_id
-        if contract.customer_id and contract.starts_on_activation:
-            today=fields.Date.today()
-            start=max(today, contract.renewal_of_id.ends_on+timedelta(days=1)) if contract.renewal_of_id else today
-            # El inicio relativo forma parte de las condiciones; se fija al conciliar el pago confirmado.
-            models.Model.write(contract, {'starts_on':start,'ends_on':start+relativedelta(months=contract.commercial_snapshot['months'])-timedelta(days=1)})
-        self.subscription_id.action_activate()
-        if self.subscription_id.plan_id.erp and self.subscription_id.state == 'active':
-            self.env['erpec.provision']._request(self.subscription_id)
+        self.subscription_id._settle_confirmed_payment()
         self._update({'reconciled': True, 'last_error': False})
 
     def action_retry_confirmation(self):
