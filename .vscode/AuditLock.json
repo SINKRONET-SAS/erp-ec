@@ -4,7 +4,7 @@
   "phaseCompleted": "ERPEC26-03",
   "phaseInProgress": "ERPEC26-04",
   "status": "partial-awaiting-external-validation",
-  "updatedAt": "2026-12-01T17:27:50.286Z",
+  "updatedAt": "2026-12-01T17:39:42.738Z",
   "filesModified": [
     ".dockerignore",
     ".github/CODEX_CONTEXT.md",
@@ -378,6 +378,7 @@
     "docs/evidencias/AuditLock.before-DEUEC26-04-20261201T165530Z.json",
     "docs/evidencias/AuditLock.before-DEUEC26-05-20261201T171605Z.json",
     "docs/evidencias/AuditLock.before-DEUEC26-06-20261201T172750Z.json",
+    "docs/evidencias/AuditLock.before-DEUEC26-06-R1-20261201T173942Z.json",
     "docs/evidencias/AuditLock.before-DI06-00-20261106T131007Z.json",
     "docs/evidencias/AuditLock.before-DI06-A-20261106T131207Z.json",
     "docs/evidencias/AuditLock.before-DI06-B-20261106T131520Z.json",
@@ -602,6 +603,7 @@
     "docs/evidencias/UX04/update-fundador.json",
     "docs/evidencias/UX04/validacion.json",
     "docs/evidencias/module-schema-fingerprints.json",
+    "requirements-windows.txt",
     "scripts/align-demo-di26.py",
     "scripts/backup-restore-drill.py",
     "scripts/check-module-versions.py",
@@ -843,7 +845,9 @@
     "DEUEC26-05: versiones y huellas de esquema registradas (erpec_selfservice 18.0.2.2.0, erpec_deuna 18.0.1.2.0, erpec_selfservice_deuna 18.0.1.0.0); matriz de aceptacion verificada (7 ciclos, sin referencias faltantes)",
     "DEUEC26-06: ocho modulos en base aislada (DEUNA, puente, autoservicio, PayPhone, aprovisionamiento, suite, website_entry y aceptacion): 216 pruebas, 0 fallos",
     "DEUEC26-06: git diff --check sin errores; 61 archivos de texto sin BOM, CRLF ni mojibake; verify-project-state y test-governance en verde",
-    "DEUEC26-06: guia operativa docs/DEUNA_LOCAL.md y resultado de ejecucion del plan registrados con lo no ejecutado y su motivo; sin llamadas reales a DEUNA"
+    "DEUEC26-06: guia operativa docs/DEUNA_LOCAL.md y resultado de ejecucion del plan registrados con lo no ejecutado y su motivo; sin llamadas reales a DEUNA",
+    "DEUEC26-06-R1: CI del SHA 9dd45f3 fallo solo en pip-audit por 4 CVE nuevos de soupsieve 2.9.2; se sube a 4.1.4 en requirements-linux.lock y requirements-windows.txt",
+    "DEUEC26-06-R1: soupsieve 4.1.4 validado con beautifulsoup4 4.15.0 y ofxparse; pip-audit sobre el lock de produccion sin vulnerabilidades conocidas"
   ],
   "pendingChecks": [
     "OP24: eliminar 6 carpetas .cache/windows/recoveries/*/data con permisos de Windows (takeown/icacls como administrador)",
@@ -878,7 +882,7 @@
     "DEUEC26: Sandbox DEUNA Negocios devolvió 401 en payment/info (revisión móvil R5); validar credenciales y punto de venta con DEUNA",
     "DEUEC26: registrar URL HTTPS del webhook y su encabezado propio en el Portal de Negocios; estado final de payment/info y campos sin confirmar",
     "DEUEC26: confirmar por escrito tarjetas ecommerce, comisiones, abono y host de producción; producción requiere autorización específica",
-    "DEUEC26: revisar la ejecucion de CI del SHA publicado (suite integrada completa)"
+    "DEUEC26: confirmar la CI del SHA con soupsieve 4.1.4 (suite integrada y auditoria de dependencias)"
   ],
   "fileHashes": {
     ".dockerignore": "4c0b680af42a8153b876fff7bd76491ae9b48690cd682bd3bdd6ec57f2ab01e1",
@@ -1187,7 +1191,7 @@
     "addons/erpec_workspace/views.xml": "2b0e2ee08f7d93f28a2585b80088f978bd63a3370833bce84120ec4612ca6a24",
     "addons/erpec_workspace/workspace.py": "b6e91c85dd92d14896264336f3556a231aa16ecb3adc09c888b4481fadb5923d",
     "deployment/linux/Dockerfile": "839a042fc9c79b7185515883493a5b0a550fc54a3ee92c3c41b78fca7b3676f4",
-    "deployment/linux/requirements-linux.lock": "e4cd46f962616145d344f1af5d4e8e9c45d3cdeb62835cf54c310574d9f74667",
+    "deployment/linux/requirements-linux.lock": "399daec503cacc92f204a9c344e104de903b7929ecec32b61828ef4fbd098d65",
     "deployment/linux/run-tests.sh": "06182697a7a8e48df0d4a47a02a23e5de0c717bdf8dd78a6fb8a6272b885ccda",
     "deployment/linux/runtime.py": "7541c536962c8cf224a18858c14200fa040c95a14cb15e22b75152a8980b1532",
     "docs/ACTIVOS_FIJOS_CM28.md": "87acec27280801ceb14ae039b3d3d35080db6753e5c57486506c50f8583e681e",
@@ -1253,6 +1257,7 @@
     "docs/evidencias/AuditLock.before-DEUEC26-04-20261201T165530Z.json": "de917f3e3df3a77627455748f816ce15a9e9715d050b94b415d5d933b5d9b002",
     "docs/evidencias/AuditLock.before-DEUEC26-05-20261201T171605Z.json": "b44a31b3eebf7ee8a6c8c804b57d969da1a61468ef1244b7cefc0b47a9ded7b3",
     "docs/evidencias/AuditLock.before-DEUEC26-06-20261201T172750Z.json": "913443fe2594ce7591507c545f55f5f30cbb1159f2256cf69e7245b5be0d3320",
+    "docs/evidencias/AuditLock.before-DEUEC26-06-R1-20261201T173942Z.json": "55b151d13f4b8894315f77eae2975f1166245ab90fe1eee4f8bead37bced1b9f",
     "docs/evidencias/AuditLock.before-DI06-00-20261106T131007Z.json": "5ec2d1836413c150dcc65a498873e294087b3e8eda11d2c9d95c1ace0644a40b",
     "docs/evidencias/AuditLock.before-DI06-A-20261106T131207Z.json": "14d0393f47a95e42afc81a6c6492e9f54019e318d415c9532b6b3f7e125bef5e",
     "docs/evidencias/AuditLock.before-DI06-B-20261106T131520Z.json": "adbeab68ff0144c897940aa0bd200ca7e26677c8282ac05d7943e8e6350c1647",
@@ -1477,6 +1482,7 @@
     "docs/evidencias/UX04/update-fundador.json": "6b857b6fb2a13f2919f2a5320e94430335ce99646057a9b58fe55578aa3e2e9b",
     "docs/evidencias/UX04/validacion.json": "de6cd2757322de0823ebbafd7243289bbb5d48470d8e8c450419e8e1573c39e8",
     "docs/evidencias/module-schema-fingerprints.json": "ed35d86d8926b8114619a9d0ded2fab5e090fdc68be82cb8105367e35e05b1f9",
+    "requirements-windows.txt": "eb022a895898072219c0d1b3934c1b4e05b413ca6dba72180323d4d9a0b54c15",
     "scripts/align-demo-di26.py": "061097ece26685293a96485e8c9eb646e07ddd126ca1bc933e1e180ed4a1ca11",
     "scripts/backup-restore-drill.py": "a1153d470b67eee09dd983fdabcffedb02eeefdb570a5ea5dfa94365064cfb6c",
     "scripts/check-module-versions.py": "b16335f223ac5180f660395e6675a57cfaa0060d0bbebf485d646834f9f5a939",
@@ -1522,9 +1528,9 @@
     "scripts/verify-project-state.cjs": "4671c3dbe483e52241dd83e840c6e0ed2901891d46ea61b9043f877af1027c73",
     "scripts/verify-rdep-dimm.py": "cfac718f167e7a1ba68d703dfbb71d288e346798bad388948e2a05535fd8724e"
   },
-  "previousAuditLockSnapshot": "docs/evidencias/AuditLock.before-DEUEC26-06-20261201T172750Z.json",
-  "previousAuditLockHash": "913443fe2594ce7591507c545f55f5f30cbb1159f2256cf69e7245b5be0d3320",
-  "signature": "8309a979f4b9130f95fb8044879c01188eaace6cf6db1dae4b00e057f4d701d4",
+  "previousAuditLockSnapshot": "docs/evidencias/AuditLock.before-DEUEC26-06-R1-20261201T173942Z.json",
+  "previousAuditLockHash": "55b151d13f4b8894315f77eae2975f1166245ab90fe1eee4f8bead37bced1b9f",
+  "signature": "f637d4e9f8a66c6b4c886a241e1e38926ee7c474114c41bf05232ad9458d2bd9",
   "taxProcess": {
     "phaseCompleted": "TX08",
     "status": "conciliacion-tarifas-instalada-verificada",
