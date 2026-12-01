@@ -15,6 +15,10 @@
   "schema": "c239235e00088536967c2d333d4b537fa4505c8a3b9ecf1afc85aca240cb600e",
   "version": "18.0.1.0.2"
  },
+ "erpec_deuna": {
+  "schema": "f0f1c1d41ff993bbb1d625c9f2776a6b2df53a49c766e8a2a409f8d5056a89e8",
+  "version": "18.0.1.0.0"
+ },
  "erpec_entitlements": {
   "schema": "00511a73586dc796b68c9107c01a1f71b48a44c07ffe59bb92ce3a6bc688eeaa",
   "version": "18.0.1.0.0"

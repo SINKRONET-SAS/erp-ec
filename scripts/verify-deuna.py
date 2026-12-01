@@ -92,7 +92,7 @@ def main():
     if not unchanged:
         print('Los archivos cambiaron durante las pruebas; repite el ensayo.', file=sys.stderr)
         return 1
-    return result.returncode or (1 if failures or failed_total else 0)
+    return result.returncode or (1 if failures or failed_total or not tests_total else 0)
 
 
 if __name__ == '__main__':
