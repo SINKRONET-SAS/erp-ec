@@ -1,3 +1,4 @@
 <odoo>
 <record id="provider_company_rule" model="ir.rule"><field name="name">DEUNA por organización</field><field name="model_id" ref="model_erpec_deuna_provider"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+<record id="payment_company_rule" model="ir.rule"><field name="name">Pagos DEUNA por organización</field><field name="model_id" ref="model_erpec_deuna_payment"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
 </odoo>

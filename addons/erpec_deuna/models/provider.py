@@ -24,6 +24,7 @@ MAX_URL_LENGTH = 200  # Límite del campo de URL del webhook en el Portal de Neg
 MIN_SECRET_LENGTH = 32
 HEADER_RE = re.compile(r'[a-z0-9-]{3,64}')
 ENDPOINTS = ('payment/request', 'payment/info')
+OPEN_STATES = ('queued', 'prepared', 'confirming', 'review')
 SECRET_FIELDS = ('api_key', 'api_secret', 'webhook_secret')
 
 for _field in SECRET_FIELDS:
@@ -184,6 +185,13 @@ class Provider(models.Model):
     def write(self, values):
         administrator(self.env)
         self.check_access('write')
+        # Mantener credenciales, punto de venta y dominio durante la confirmación de los pagos abiertos.
+        if {'api_key', 'api_secret', 'webhook_secret', 'point_of_sale', 'public_url', 'company_id', 'webhook_header'} & values.keys():
+            self.env.cr.execute('SELECT id FROM erpec_deuna_provider WHERE id IN %s ORDER BY id FOR UPDATE', [tuple(self.ids)])
+            if self.env['erpec.deuna.payment'].sudo().search_count([('provider_id', 'in', self.ids), ('state', 'in', OPEN_STATES)]):
+                raise ValidationError('Hay pagos abiertos. Concílialos antes de cambiar esta configuración.')
+        if 'company_id' in values and self.env['erpec.deuna.payment'].sudo().search_count([('provider_id', 'in', self.ids)]):
+            raise ValidationError('Una configuración con pagos no puede cambiar de organización.')
         return super().write(values)
 
     def _request(self, endpoint, payload, correlation='configuracion'):

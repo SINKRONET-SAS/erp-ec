@@ -1,0 +1,23 @@
+{
+  "phase": "DEUEC26-03",
+  "modules": [
+    "erpec_deuna"
+  ],
+  "exitCode": 0,
+  "testsPerModule": {
+    "erpec_deuna": 56
+  },
+  "failedTotal": 0,
+  "scope": "Base vacía aislada; respuestas simuladas; sin llamadas a DEUNA ni PayPhone; sin datos del piloto",
+  "sourceDataCopied": false,
+  "covers": [
+    "activacion unica y sin duplicar instancia",
+    "payment/info como unica via de aprobacion",
+    "monto, referencia, moneda, POS y transactionId discordantes a revision",
+    "estado no final y APPROVED no acreditan",
+    "cobro ambiguo nunca se reenvia",
+    "contrato cambiado bloquea preparar y conciliar",
+    "credenciales bloqueadas con pagos abiertos",
+    "un pago por contrato, organizacion y cobrador"
+  ]
+}

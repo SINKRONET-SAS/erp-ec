@@ -1,2 +1,3 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 provider_admin,DEUNA configuración,model_erpec_deuna_provider,base.group_system,1,1,1,0
+payment_admin,DEUNA pagos,model_erpec_deuna_payment,base.group_system,1,1,1,0
