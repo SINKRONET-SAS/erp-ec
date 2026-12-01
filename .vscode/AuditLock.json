@@ -4,7 +4,7 @@
   "phaseCompleted": "ERPEC26-03",
   "phaseInProgress": "ERPEC26-04",
   "status": "partial-awaiting-external-validation",
-  "updatedAt": "2026-12-01T16:49:40.236Z",
+  "updatedAt": "2026-12-01T16:55:30.139Z",
   "filesModified": [
     ".dockerignore",
     ".github/CODEX_CONTEXT.md",
@@ -95,6 +95,8 @@
     "addons/erpec_data_protection/views.xml",
     "addons/erpec_deuna/__init__.py",
     "addons/erpec_deuna/__manifest__.py",
+    "addons/erpec_deuna/controllers/__init__.py",
+    "addons/erpec_deuna/controllers/main.py",
     "addons/erpec_deuna/data/cron.xml",
     "addons/erpec_deuna/models/__init__.py",
     "addons/erpec_deuna/models/contract.py",
@@ -106,6 +108,7 @@
     "addons/erpec_deuna/tests/__init__.py",
     "addons/erpec_deuna/tests/common.py",
     "addons/erpec_deuna/tests/test_contract.py",
+    "addons/erpec_deuna/tests/test_http.py",
     "addons/erpec_deuna/tests/test_payment.py",
     "addons/erpec_deuna/tests/test_provider.py",
     "addons/erpec_entitlements/__init__.py",
@@ -363,6 +366,7 @@
     "docs/evidencias/AuditLock.before-DEUEC26-01-20261201T161157Z.json",
     "docs/evidencias/AuditLock.before-DEUEC26-02-20261201T161929Z.json",
     "docs/evidencias/AuditLock.before-DEUEC26-03-20261201T164940Z.json",
+    "docs/evidencias/AuditLock.before-DEUEC26-04-20261201T165530Z.json",
     "docs/evidencias/AuditLock.before-DI06-00-20261106T131007Z.json",
     "docs/evidencias/AuditLock.before-DI06-A-20261106T131207Z.json",
     "docs/evidencias/AuditLock.before-DI06-B-20261106T131520Z.json",
@@ -501,6 +505,7 @@
     "docs/evidencias/DEUEC26/DEUEC26-01.json",
     "docs/evidencias/DEUEC26/DEUEC26-02.json",
     "docs/evidencias/DEUEC26/DEUEC26-03.json",
+    "docs/evidencias/DEUEC26/DEUEC26-04.json",
     "docs/evidencias/DI06/00.json",
     "docs/evidencias/DI06/A.json",
     "docs/evidencias/DI06/B.json",
@@ -817,7 +822,9 @@
     "DEUEC26-02: un fallo propio hallado y corregido: el secreto en claro permanecia en la cache del entorno tras guardarlo",
     "DEUEC26-03: pago DEUNA, cola, conciliacion y billing_owner deuna_test: 56 pruebas del modulo, 0 fallos en base aislada",
     "DEUEC26-03: version del modulo 18.0.1.1.0 y huella de esquema registradas; check-module-versions --check coherente",
-    "DEUEC26-03: una expectativa erronea de mi prueba (importe con tres decimales) corregida; el campo monetario redondea a dos decimales"
+    "DEUEC26-03: una expectativa erronea de mi prueba (importe con tres decimales) corregida; el campo monetario redondea a dos decimales",
+    "DEUEC26-04: webhook y retorno publicos: 75 pruebas del modulo (incluye HTTP), 0 fallos en base aislada",
+    "DEUEC26-04: credencial invalida, ruta desconocida, cuerpos invalidos, estados no finales, reintento y discordancias verificados; sin datos personales en registros"
   ],
   "pendingChecks": [
     "OP24: eliminar 6 carpetas .cache/windows/recoveries/*/data con permisos de Windows (takeown/icacls como administrador)",
@@ -941,8 +948,10 @@
     "addons/erpec_data_protection/tests/test_processors.py": "489a37f8297c4f7eb4213e1b8b980102e6debf11eff5f1a080f4cdde0818db9c",
     "addons/erpec_data_protection/tests/test_retention.py": "d4786b7eb1f22296a6f732b9202763377d7f52a0237076853777aef5240c7485",
     "addons/erpec_data_protection/views.xml": "a75d0a0089abab8c41afded8ef32b78f06b2fb5f5469c6d84f0f11717e3e1f0f",
-    "addons/erpec_deuna/__init__.py": "5fd10918e1361ad65b4b41bcd8fb525e659267f47c8c4334ae52530e58908e9e",
+    "addons/erpec_deuna/__init__.py": "ccd4f636f19c123c1080e56c6af9292e21dedb8d886ce9dc558e040b49aa8709",
     "addons/erpec_deuna/__manifest__.py": "6a345be9385363b53cacfe869b74d1768d10fe6de612a416d59cd08b4a9afb56",
+    "addons/erpec_deuna/controllers/__init__.py": "e0a16a10fd901c56cf37ae9e40931d1ac98dcf6bfbcb05affc5475a56fe490b9",
+    "addons/erpec_deuna/controllers/main.py": "d15982fe18d0023072202c7c6ce11dbe4bd843417020e5f513a6d2f1d41914f0",
     "addons/erpec_deuna/data/cron.xml": "8093a26f41f0b54e8b5107fb4216d8cc8deda0d5023e81f62a17f84834efd817",
     "addons/erpec_deuna/models/__init__.py": "37d5822e5a235f4ba10df65bbcbe68c9156f28c4cedc730619e6416729ef421b",
     "addons/erpec_deuna/models/contract.py": "90c033f74c8dded01ab2be84431b25fbf7a4ada3e77dfda6a8e0442862ac7e0b",
@@ -951,9 +960,10 @@
     "addons/erpec_deuna/models/subscription.py": "3ced4310a5e22945ba59070acc2b5d0fb92640d6776ed59b3c7588f543de36e3",
     "addons/erpec_deuna/security/ir.model.access.csv": "2faba6b60e8c30c240604f924e43dc9ce861a0df0ad03c98794cf798da80503c",
     "addons/erpec_deuna/security/rules.xml": "dd1437f2eecc51783d221c99d0a6c19cf815c9c854cfa587759e36610e3da511",
-    "addons/erpec_deuna/tests/__init__.py": "262b2bbe6f3c0fd2528488809e450acc40597dedbbc4a98f28d3b821e9fd5334",
+    "addons/erpec_deuna/tests/__init__.py": "d89567ce853b1cad5c3559a7faf281edac470e4be56f1086122664a87979194e",
     "addons/erpec_deuna/tests/common.py": "5812a7277630b81e93bc7d4551a27cae0da87487b2a95df89afda6d1321dfd0f",
     "addons/erpec_deuna/tests/test_contract.py": "3d44c2f840d5f45093b5563899703c20be5c91b46211cc98256011f8569d02b2",
+    "addons/erpec_deuna/tests/test_http.py": "bebfc70711882786e2307fdf93640c89969102d96881f1902d098d1bfbc2df4e",
     "addons/erpec_deuna/tests/test_payment.py": "0a2eb7d29836ac043d1b5c7a36084c5e13e9580e7582ba3ef59cbd98568de068",
     "addons/erpec_deuna/tests/test_provider.py": "60b2d89d7489e08233a7fa8d8238897397c59dce6783f2e40763c1f848a4b147",
     "addons/erpec_entitlements/__init__.py": "ccd4f636f19c123c1080e56c6af9292e21dedb8d886ce9dc558e040b49aa8709",
@@ -1211,6 +1221,7 @@
     "docs/evidencias/AuditLock.before-DEUEC26-01-20261201T161157Z.json": "c71acbb9120153230bfdecdea4d79c9be9c07134bbd9b3117801eb353d684cfe",
     "docs/evidencias/AuditLock.before-DEUEC26-02-20261201T161929Z.json": "5be44a8b73c19e2163b96f5323c87c9b99e9be8f804b4d041fbaa7d34dcb62a6",
     "docs/evidencias/AuditLock.before-DEUEC26-03-20261201T164940Z.json": "48d3f0cdd11e3885b21c67cae6a1ce298b9d3c52330fc07849ad0159ee8af2f9",
+    "docs/evidencias/AuditLock.before-DEUEC26-04-20261201T165530Z.json": "de917f3e3df3a77627455748f816ce15a9e9715d050b94b415d5d933b5d9b002",
     "docs/evidencias/AuditLock.before-DI06-00-20261106T131007Z.json": "5ec2d1836413c150dcc65a498873e294087b3e8eda11d2c9d95c1ace0644a40b",
     "docs/evidencias/AuditLock.before-DI06-A-20261106T131207Z.json": "14d0393f47a95e42afc81a6c6492e9f54019e318d415c9532b6b3f7e125bef5e",
     "docs/evidencias/AuditLock.before-DI06-B-20261106T131520Z.json": "adbeab68ff0144c897940aa0bd200ca7e26677c8282ac05d7943e8e6350c1647",
@@ -1349,6 +1360,7 @@
     "docs/evidencias/DEUEC26/DEUEC26-01.json": "464934a7662bed2ae3a2ab0c86be52d6165b4c56dc1bbc6d90abf5cff1c2379c",
     "docs/evidencias/DEUEC26/DEUEC26-02.json": "02ac60f375fece3b57f45d40a88c8a59063482241ed90c0c472d3e18a7454ad6",
     "docs/evidencias/DEUEC26/DEUEC26-03.json": "3691a998f6dd21216502e58cb2ccc91a8a73270fcc506c5d8c24612dd134e69c",
+    "docs/evidencias/DEUEC26/DEUEC26-04.json": "ee2baa6160a263df3b97f6bb80b45bf2441af271344b4c89c5dcdc55db45e99d",
     "docs/evidencias/DI06/00.json": "cecfd639567ee16e2075f0b4cf79f68afe15294a33186357ce493e18e4d5ba86",
     "docs/evidencias/DI06/A.json": "15f67e028f1051fb13b1870c9a37eadb8bbd2d3ba014379a9e0f6c68e4e8dcd5",
     "docs/evidencias/DI06/B.json": "ec70da4e68035a42a6a7f20b12ff9b57ad893dbb6439ee6cbf31795c977e9193",
@@ -1477,9 +1489,9 @@
     "scripts/verify-project-state.cjs": "4671c3dbe483e52241dd83e840c6e0ed2901891d46ea61b9043f877af1027c73",
     "scripts/verify-rdep-dimm.py": "cfac718f167e7a1ba68d703dfbb71d288e346798bad388948e2a05535fd8724e"
   },
-  "previousAuditLockSnapshot": "docs/evidencias/AuditLock.before-DEUEC26-03-20261201T164940Z.json",
-  "previousAuditLockHash": "48d3f0cdd11e3885b21c67cae6a1ce298b9d3c52330fc07849ad0159ee8af2f9",
-  "signature": "e8e2de7fa43ec7b7ae53e1b591468b6d935d5b0940a6ef2afab7ed2593c63c3b",
+  "previousAuditLockSnapshot": "docs/evidencias/AuditLock.before-DEUEC26-04-20261201T165530Z.json",
+  "previousAuditLockHash": "de917f3e3df3a77627455748f816ce15a9e9715d050b94b415d5d933b5d9b002",
+  "signature": "03ac9a5e64e71f056be46986140769f8d69b75ad2d27a50fb45fa86f9b325c05",
   "taxProcess": {
     "phaseCompleted": "TX08",
     "status": "conciliacion-tarifas-instalada-verificada",
@@ -1616,15 +1628,16 @@
   "paymentChannelsDeunaDEUEC26": {
     "plan": "docs/PLAN_HAIKY_CANALES_PAGO_DEUNA_DEUEC26.md",
     "scope": "DEUNA Negocios, Sandbox, enlace de pago; PayPhone se conserva; sin producción",
-    "phaseCompleted": "DEUEC26-03",
-    "phaseInProgress": "DEUEC26-04",
-    "nextPhase": "DEUEC26-04",
+    "phaseCompleted": "DEUEC26-04",
+    "phaseInProgress": "DEUEC26-05",
+    "nextPhase": "DEUEC26-05",
     "status": "in-progress-external-validation-pending",
     "phases": {
       "DEUEC26-00": "completed",
       "DEUEC26-01": "completed",
       "DEUEC26-02": "completed",
-      "DEUEC26-03": "completed"
+      "DEUEC26-03": "completed",
+      "DEUEC26-04": "completed"
     }
   }
 }
