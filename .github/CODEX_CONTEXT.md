@@ -814,3 +814,11 @@ El titular autoriza crear y ejecutar docs/PLAN_HAIKY_UI_UX.md y prompts ERPEC26-
 
 - Con una regla de permiso acotada añadida por el titular, se ejecutó `scripts/purge-test-databases.py --ejecutar`: 37 bases, 15 roles y las carpetas `instances/*` eliminadas (2.23 GB). Solo quedan `erpec_fundador`, `erpec_demo`, `erpec_a`, `erpec_b` y `postgres`; las 4 instancias siguen sanas.
 - Quedan 6 carpetas `.cache/windows/recoveries/*/data` con permisos de Windows que impiden borrarlas sin `takeown`/`icacls` (como los `payphone-*`).
+
+## DEUEC26 — Canales de pago DEUNA Negocios en el ERP EC — 01-12-2026
+
+- El titular pidió un Plan Haiky para implementar en el ERP los canales de pago DEUNA a partir de `sinkroniq-mobile/docs/canales-pago-deuna-2026` (solo lectura), ejecutar sus prompts, verificar regresiones y mojibake, corregir, hacer commit y push. Plan: `docs/PLAN_HAIKY_CANALES_PAGO_DEUNA_DEUEC26.md`; prompts `ERPEC26-DEUEC26-00` a `-06`; bloque `paymentChannelsDeunaDEUEC26` del AuditLock.
+- Alcance: DEUNA **Negocios** en Sandbox (enlace de pago), módulo propio `erpec_deuna`, confirmación solo con `payment/info`, webhook como disparador con credencial propia, un cobrador por contrato, PayPhone como canal vigente y valor inicial, sin sustitución silenciosa de la elección del cliente. Sin producción, devoluciones, QR ni código numérico.
+- Fases: 00 gobierno, 01 acoplamiento y extracción de la conciliación, 02 configuración y cliente HTTP, 03 pago y conciliación, 04 webhook y retorno, 05 frontend y selector de canal, 06 verificación y cierre. Cada fase se sella por separado.
+- Bloqueos externos vigentes (no resueltos aquí): Sandbox devolvió 401 en `payment/info` en la revisión móvil, webhook sin registrar en el Portal de Negocios, estado final y campos de `payment/info` sin confirmar, tarjetas ecommerce/comisiones/abono sin confirmar, producción sin autorización. No se declara homologación ni activación.
+- Secretos, puntos de venta, códigos QR y deeplinks no se copian al repositorio.

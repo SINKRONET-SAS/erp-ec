@@ -66,3 +66,7 @@ Solicitud de diagnóstico UI/UX, duplicación, errores y cumplimiento Ecuador co
 ## DI25-03 — pronunciamiento y validaciones automáticas
 
 El pronunciamiento técnico recibido observa y devuelve la versión 18.0.1.11.0. El incremento 18.0.1.12.0 corrige edad y rebaja aplicada, añade bloqueos en servidor y huellas de datos revisados, y automatiza la auditoría de los 32 ejemplos con salida verificable. Alcance, fuentes y desarrollo aún pendiente: [Controles automáticos DI25-03](DI25-03_CONTROLES_AUTOMATICOS.md). Resultados ejecutados: [Evidencia](evidencias/DI25/DI25-03-controles-automaticos.json). No cierra DI25-03 ni habilita DI25-04. No sustituye importación versionada, reliquidación acumulada, expediente acreditado ni conciliación integral por una marca manual.
+
+## Canales de pago DEUNA autorizados — 01-12-2026
+
+El titular pidió implementar en el ERP los canales de pago DEUNA (DEUNA Negocios, Sandbox) a partir del trabajo de `sinkroniq-mobile`. Plan y gobierno en `docs/PLAN_HAIKY_CANALES_PAGO_DEUNA_DEUEC26.md` (complemento DEUEC26, prompts `ERPEC26-DEUEC26-00` a `-06`). Es un incremento local: no cierra las fases 04 a 08 ni sustituye la validación externa de DEUNA; PayPhone se conserva como canal vigente.
