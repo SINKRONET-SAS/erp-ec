@@ -72,8 +72,11 @@ class SelfserviceController(http.Controller):
             customer,previous=renewal_context(values)
         except (ValueError,TypeError):return fail('La cantidad de usuarios y el plan deben ser números enteros.')
         except (ValidationError,UserError) as error:return fail(str(error))
+        channels=[item for item in operator_model('erpec.selfservice.request')._payment_channels(request.website.company_id) if item['available']]
+        codes=[item['code'] for item in channels]
+        default_gateway='payphone' if 'payphone' in codes else (codes[0] if codes else False)
         return render('configure',{'plan':plan,'quote':quote,'customer':customer,'previous':previous,
-            'request_key':uuid.uuid4().hex,'regimes':REGIME_OPTIONS})
+            'request_key':uuid.uuid4().hex,'regimes':REGIME_OPTIONS,'channels':channels,'default_gateway':default_gateway})
 
     @http.route('/autoservicio/solicitar',type='http',auth='user',website=True,methods=['POST'],sitemap=False)
     def signup(self,**post):
@@ -89,7 +92,8 @@ class SelfserviceController(http.Controller):
             if any(len(v or '')>200 for v in values.values()) or not RUC_RE.fullmatch(values['company_vat']) or not EMAIL_RE.fullmatch(values['contact_email']):
                 raise ValidationError('Revisa el RUC de 13 dígitos, el correo y la longitud de los datos.')
             if values['company_regime'] not in dict(REGIME_OPTIONS):raise ValidationError('Selecciona un régimen disponible.')
-            values.update(plan_id=plan.id,period=quote['period'],user_quantity=quote['users'],option_ids=quote['option_ids'],request_key=post.get('request_key'))
+            values.update(plan_id=plan.id,period=quote['period'],user_quantity=quote['users'],option_ids=quote['option_ids'],request_key=post.get('request_key'),
+                gateway=(post.get('gateway') or 'payphone').strip())
             with request.env.cr.savepoint():
                 signup=operator_model('erpec.selfservice.request')._create_signup(values,owner_user=request.env.user,customer=customer,previous=previous)
         except (ValueError,TypeError):return fail('Revisa el plan y la cantidad de usuarios.')

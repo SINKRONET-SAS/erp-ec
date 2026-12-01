@@ -17,7 +17,7 @@
  },
  "erpec_deuna": {
   "schema": "5bb200ae17ec05a05e47b243087ed20dfb18ce912ca929682aaa5beb9800d1dd",
-  "version": "18.0.1.1.0"
+  "version": "18.0.1.2.0"
  },
  "erpec_entitlements": {
   "schema": "00511a73586dc796b68c9107c01a1f71b48a44c07ffe59bb92ce3a6bc688eeaa",
@@ -88,8 +88,12 @@
   "version": "18.0.2.0.0"
  },
  "erpec_selfservice": {
-  "schema": "825faf7b877ffd38c54c054901b51c194ba329ced56720d51b21685ad6bec346",
-  "version": "18.0.2.1.0"
+  "schema": "bcc5d6dffca23b72c746d3b6cad8d3dc2ca13238bc8dec3869e3d69015603b75",
+  "version": "18.0.2.2.0"
+ },
+ "erpec_selfservice_deuna": {
+  "schema": "470ab24678705763c33992b6b4cf5ab3fd315b05c1da4f719f9e07ef1f11c22e",
+  "version": "18.0.1.0.0"
  },
  "erpec_suite": {
   "schema": "8cb751735edb99ee83a02c052d22a1540f5338b4898c5864c2d407f48c229575",

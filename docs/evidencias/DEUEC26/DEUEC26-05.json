@@ -1,0 +1,42 @@
+{
+  "phase": "DEUEC26-05",
+  "modules": [
+    "erpec_suite",
+    "erpec_provision",
+    "erpec_payphone",
+    "erpec_selfservice",
+    "erpec_deuna",
+    "erpec_selfservice_deuna"
+  ],
+  "exitCode": 0,
+  "testsPerModule": {
+    "erpec_deuna": 75,
+    "erpec_payphone": 32,
+    "erpec_provision": 4,
+    "erpec_selfservice": 43,
+    "erpec_selfservice_deuna": 18,
+    "erpec_suite": 15
+  },
+  "failedTotal": 0,
+  "scope": "Base vacía aislada; respuestas simuladas; sin llamadas a DEUNA ni PayPhone; sin datos del piloto",
+  "sourceDataCopied": false,
+  "covers": [
+    "vistas y menus de configuracion y pagos DEUNA con bloqueos y siguiente accion",
+    "catalogo de canales del servidor",
+    "PayPhone por defecto y sin eleccion",
+    "eleccion explicita DEUNA respetada",
+    "canal no disponible: error con motivo, sin solicitud, contrato ni pago de otro canal",
+    "DEUNA oculto mientras no esta disponible",
+    "estado de la solicitud sigue al pago de cada canal",
+    "progreso con enlace del canal elegido",
+    "filas de la matriz de aceptacion"
+  ],
+  "frontend": {
+    "menus": [
+      "Pagos DEUNA",
+      "Configurar DEUNA"
+    ],
+    "selfservice": "selector de canal y progreso por canal",
+    "externalBlocks": "Sandbox 401, webhook sin registrar y campos de payment/info sin confirmar se muestran en la configuracion"
+  }
+}

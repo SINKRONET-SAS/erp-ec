@@ -1,0 +1,5 @@
+<odoo>
+<record id="request_form_gateway" model="ir.ui.view"><field name="name">erpec.selfservice.request.form.gateway</field><field name="model">erpec.selfservice.request</field><field name="inherit_id" ref="erpec_selfservice.request_form"/><field name="arch" type="xml">
+<xpath expr="//field[@name='payment_id']" position="after"><field name="deuna_payment_id"/></xpath>
+</field></record>
+</odoo>

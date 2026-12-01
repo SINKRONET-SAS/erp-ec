@@ -51,6 +51,12 @@ CYCLES = {
         ('confirmación del servidor y aprovisionamiento duplicado', 'erpec_payphone', 'test_payphone.py',
          'test_server_confirmation_and_duplicate_provision'),
         ('reinicio duplicado y resultado obsoleto', 'erpec_provision', 'test_provision.py', 'test_duplicate_restart_and_stale_result'),
+        ('DEUNA: confirmación con payment/info y activación única', 'erpec_deuna', 'test_payment.py',
+         'test_server_confirmation_activates_the_contract_once'),
+        ('DEUNA: notificación falsa o con datos distintos no activa el contrato', 'erpec_deuna', 'test_http.py',
+         'test_forged_success_with_unpaid_status_is_not_trusted'),
+        ('elección explícita de canal sin sustitución silenciosa', 'erpec_selfservice_deuna', 'test_bridge.py',
+         'test_explicit_deuna_never_falls_back_to_payphone_when_unavailable'),
     ],
 }
 

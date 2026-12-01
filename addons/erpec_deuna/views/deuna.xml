@@ -1,0 +1,35 @@
+<odoo>
+<record id="provider_list" model="ir.ui.view"><field name="name">erpec.deuna.provider.list</field><field name="model">erpec.deuna.provider</field><field name="arch" type="xml"><list><field name="name"/><field name="company_id"/><field name="enabled"/><field name="status"/></list></field></record>
+<record id="provider_form" model="ir.ui.view"><field name="name">erpec.deuna.provider.form</field><field name="model">erpec.deuna.provider</field><field name="arch" type="xml"><form><sheet>
+<h1><field name="name"/></h1>
+<div role="status" class="alert alert-info">DEUNA Negocios opera aquí solo en <strong>Sandbox</strong> (enlace de pago). No hay ruta a producción: requiere autorización y confirmación escrita de DEUNA. Un pago de prueba aprobado no es evidencia de cobro real ni de habilitación de tarjetas, comisiones o abono.</div>
+<div role="alert" class="alert alert-warning" invisible="not blocking"><strong>Bloqueado. Siguiente acción:</strong><field name="blocking" nolabel="1"/></div>
+<div role="status" class="alert alert-success" invisible="not available">Canal disponible: los clientes pueden elegir DEUNA en el autoservicio. PayPhone sigue siendo el canal inicial.</div>
+<group string="Estado"><field name="status"/><field name="enabled"/></group>
+<group string="Credenciales de Sandbox (se guardan cifradas)">
+<field name="company_id"/><field name="api_key_loaded"/><field name="api_key" password="True"/>
+<field name="api_secret_loaded"/><field name="api_secret" password="True"/>
+<field name="point_of_sale"/><field name="sandbox_acknowledged"/></group>
+<group string="Webhook (DEUNA notifica; el ERP siempre verifica con payment/info)">
+<field name="public_url"/><field name="webhook_url" widget="CopyClipboardChar"/><field name="webhook_header"/>
+<field name="webhook_secret_loaded"/><field name="webhook_secret" password="True"/><field name="webhook_registered"/></group>
+<group string="Cobros"><field name="expiry_minutes"/></group>
+<div role="status" class="alert alert-secondary">El secreto del webhook no es la clave API: genéralo y regístralo en el Portal de Negocios como valor del encabezado indicado. Pendientes externos: validar con DEUNA las credenciales y el punto de venta (Sandbox respondió 401 en la revisión móvil), confirmar el estado final y los campos de payment/info, y registrar la URL del webhook.</div>
+</sheet></form></field></record>
+<record id="payment_list" model="ir.ui.view"><field name="name">erpec.deuna.payment.list</field><field name="model">erpec.deuna.payment</field><field name="arch" type="xml"><list><field name="reference"/><field name="subscription_id"/><field name="company_id"/><field name="currency_id" column_invisible="True"/><field name="amount"/><field name="state"/><field name="reconciled"/><field name="last_error"/></list></field></record>
+<record id="payment_form" model="ir.ui.view"><field name="name">erpec.deuna.payment.form</field><field name="model">erpec.deuna.payment</field><field name="arch" type="xml"><form><header>
+<button name="action_prepare" type="object" string="Preparar cobro" class="btn-primary" invisible="state != 'draft'"/>
+<button name="action_open_checkout" type="object" string="Abrir pago en DEUNA" class="btn-primary" invisible="state != 'prepared'"/>
+<button name="action_check" type="object" string="Consultar pago en DEUNA" invisible="state not in ['prepared','confirming','review','approved'] or (state == 'approved' and reconciled)"/>
+<field name="state" widget="statusbar"/></header><sheet>
+<div role="status" class="alert alert-info">El importe y su desglose se acuerdan explícitamente. Ni el navegador ni la notificación de DEUNA activan el contrato: el servidor lo confirma siempre con payment/info (estado, referencia, monto, USD y punto de venta).</div>
+<group><group><field name="subscription_id" readonly="id" domain="[('billing_owner','=','deuna_test'),('activated_at','=',False)]"/><field name="provider_id" readonly="id"/><field name="company_id"/><field name="reference"/></group><group><field name="currency_id"/><field name="amount_without_tax" readonly="state != 'draft'"/><field name="amount_with_tax" readonly="state != 'draft'"/><field name="tax" readonly="state != 'draft'"/><field name="amount"/></group></group>
+<group string="Confirmación y servicio"><field name="transaction_id"/><field name="confirmed_at"/><field name="reconciled"/><field name="attempts"/><field name="last_error"/></group>
+<div role="status" class="alert alert-warning" invisible="state != 'queued'">Preparación en cola. Actualiza esta pantalla en un minuto para abrir el pago.</div>
+<div role="alert" class="alert alert-danger" invisible="state != 'review'"><strong>Revisión necesaria.</strong> Consulta el pago en el Portal de Negocios de DEUNA antes de repetir un cobro; no se reenvía automáticamente un cobro incierto.</div>
+</sheet></form></field></record>
+<record id="providers_action" model="ir.actions.act_window"><field name="name">DEUNA · Configuración</field><field name="res_model">erpec.deuna.provider</field><field name="view_mode">list,form</field></record>
+<record id="payments_action" model="ir.actions.act_window"><field name="name">DEUNA · Pagos</field><field name="res_model">erpec.deuna.payment</field><field name="view_mode">list,form</field></record>
+<menuitem id="payments_menu" name="Pagos DEUNA" parent="erpec_base.suite_root" action="payments_action" sequence="43" groups="base.group_system"/>
+<menuitem id="providers_menu" name="Configurar DEUNA" parent="erpec_base.suite_root" action="providers_action" sequence="44" groups="base.group_system"/>
+</odoo>

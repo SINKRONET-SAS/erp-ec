@@ -11,7 +11,7 @@ from odoo.addons.erpec_suite.models.commercial import administrator
 RUC_RE=re.compile(r'\d{13}')
 EMAIL_RE=re.compile(r'[^@\s]+@[^@\s]+\.[^@\s]+')
 REGIME_OPTIONS=[('general','General'),('rimpe_negocio_popular','RIMPE Negocio Popular'),('rimpe_emprendedor','RIMPE Emprendedor')]
-SIGNUP_FIELDS={'company_name','company_vat','company_regime','street','contact_name','contact_email','contact_phone','plan_id','period','user_quantity','option_ids','request_key'}
+SIGNUP_FIELDS={'company_name','company_vat','company_regime','street','contact_name','contact_email','contact_phone','plan_id','period','user_quantity','option_ids','request_key','gateway'}
 
 class Customer(models.Model):
     _inherit='erpec.customer'
@@ -35,6 +35,7 @@ class SelfserviceRequest(models.Model):
     plan_id=fields.Many2one('erpec.plan',required=True,ondelete='restrict',string='Plan')
     customer_id=fields.Many2one('erpec.customer',readonly=True,copy=False,string='Cliente')
     subscription_id=fields.Many2one('erpec.subscription',readonly=True,copy=False,string='Contrato')
+    gateway=fields.Selection([('payphone','PayPhone')],string='Canal de pago',default='payphone',required=True,readonly=True,copy=False)
     payment_id=fields.Many2one('erpec.payphone.payment',readonly=True,copy=False,string='Pago')
     company_id=fields.Many2one(related='plan_id.company_id',store=True)
     state=fields.Selection([('draft','Registrada'),('awaiting_payment','Esperando pago'),('paid','Pagada, preparando acceso'),
@@ -44,7 +45,7 @@ class SelfserviceRequest(models.Model):
     @api.depends('payment_id.state','payment_id.reconciled','subscription_id.activated_at','subscription_id.starts_on','customer_id.provision_ids.state','customer_id.provision_ids.subscription_id')
     def _compute_state(self):
         for record in self:
-            payment=record.payment_id
+            payment=record.gateway_payment()
             job=record.customer_id.provision_ids[:1]
             if payment.state in ('review','canceled') or (job.state=='failed' and job.subscription_id==record.subscription_id):
                 record.state='failed'
@@ -52,6 +53,34 @@ class SelfserviceRequest(models.Model):
                 record.state='scheduled' if record.subscription_id.starts_on>fields.Date.today() else 'provisioned' if job.state=='ready' and job.subscription_id==record.subscription_id else 'paid'
             else:
                 record.state='awaiting_payment' if payment else 'draft'
+
+    @api.model
+    def _payment_channels(self,company):
+        """Catálogo de canales que el servidor ofrece. La interfaz solo muestra los disponibles y nunca sustituye uno por otro."""
+        provider=self.env['erpec.payphone.provider'].sudo().search([('company_id','=',company.id)],limit=1)
+        return [{'code':'payphone','label':'PayPhone','available':bool(provider),
+                 'reason':False if provider else 'El autoservicio no está configurado todavía: falta PayPhone.'}]
+
+    def gateway_payment(self):
+        self.ensure_one()
+        return self.payment_id
+
+    def gateway_label(self):
+        return 'PayPhone'
+
+    def gateway_checkout_path(self):
+        return '/payment/payphone/checkout/'+self.payment_id.reference
+
+    def _gateway_billing_owner(self,gateway):
+        return 'payphone_test'
+
+    def _open_gateway_payment(self,gateway,contract,quote):
+        """Crea el pago del canal elegido y devuelve (campo de la solicitud, pago). Los canales nuevos lo extienden."""
+        provider=self.env['erpec.payphone.provider'].search([('company_id','=',self.env.company.id)],limit=1)
+        payment=self.env['erpec.payphone.payment'].create({'subscription_id':contract.id,'provider_id':provider.id,
+            'amount_without_tax':quote['untaxed'] if not quote['tax'] else 0,
+            'amount_with_tax':quote['untaxed'] if quote['tax'] else 0,'tax':quote['tax']})
+        return 'payment_id',payment
 
     @api.constrains('company_vat','contact_email')
     def _validate_contact(self):
@@ -86,9 +115,14 @@ class SelfserviceRequest(models.Model):
         quote=plan._quote(values.get('period','monthly'),values.get('user_quantity'),values.get('option_ids'))
         if quote['total']<=0:
             raise ValidationError('El importe a pagar debe ser positivo.')
-        provider=self.env['erpec.payphone.provider'].search([('company_id','=',self.env.company.id)],limit=1)
-        if not provider:
-            raise UserError('El autoservicio no está configurado todavía: falta PayPhone.')
+        # La elección expresa del cliente se respeta: si el canal no existe o no está disponible se informa y se detiene,
+        # nunca se sustituye por otro. Sin elección, el canal vigente es PayPhone.
+        gateway=values.get('gateway') or 'payphone'
+        channel=next((item for item in self._payment_channels(self.env.company) if item['code']==gateway),None)
+        if not channel:
+            raise ValidationError('Selecciona un canal de pago disponible.')
+        if not channel['available']:
+            raise UserError(channel['reason'])
         if customer:
             if customer.company_id!=self.env.company or not owner_user or customer.portal_user_id!=owner_user:
                 raise AccessError('La renovación pertenece a otro cliente.')
@@ -103,7 +137,7 @@ class SelfserviceRequest(models.Model):
                 'street':values['street'],'contact_name':values['contact_name'],'email':values['contact_email'],
                 'phone':values.get('contact_phone'),'regime':values['company_regime'],'portal_user_id':owner_user.id if owner_user else False})
         request_values={k:v for k,v in values.items() if k in SIGNUP_FIELDS-{'period','user_quantity','option_ids','request_key'}}
-        request_values.update(customer_id=customer.id,request_key=key)
+        request_values.update(customer_id=customer.id,request_key=key,gateway=gateway)
         signup=self.create(request_values)
         today=fields.Date.today()
         start=max(today,previous.ends_on+timedelta(days=1)) if previous else today
@@ -111,11 +145,9 @@ class SelfserviceRequest(models.Model):
             'plan_id':plan.id,'starts_on':start,'ends_on':start+relativedelta(months=quote['months'])-timedelta(days=1),
             'starts_on_activation':True,'renewal_of_id':previous.id if previous else False,
             'period':quote['period'],'user_quantity':quote['users'],'selected_option_ids':[Command.set(quote['option_ids'])],
-            'billing_owner':'payphone_test','billing_reference':'Autoservicio web','authorization':'Solicitud '+signup.reference})
-        payment=self.env['erpec.payphone.payment'].create({'subscription_id':contract.id,'provider_id':provider.id,
-            'amount_without_tax':quote['untaxed'] if not quote['tax'] else 0,
-            'amount_with_tax':quote['untaxed'] if quote['tax'] else 0,'tax':quote['tax']})
-        signup.write({'subscription_id':contract.id,'payment_id':payment.id})
+            'billing_owner':self._gateway_billing_owner(gateway),'billing_reference':'Autoservicio web','authorization':'Solicitud '+signup.reference})
+        field,payment=self._open_gateway_payment(gateway,contract,quote)
+        signup.write({'subscription_id':contract.id,field:payment.id})
         payment.action_prepare()
         # El cron prepara después del commit HTTP. No procesa ni confirma otros pagos dentro de esta petición.
         return signup
