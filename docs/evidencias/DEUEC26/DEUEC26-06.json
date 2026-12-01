@@ -1,0 +1,46 @@
+{
+  "phase": "DEUEC26-06",
+  "modules": [
+    "erpec_suite",
+    "erpec_provision",
+    "erpec_payphone",
+    "erpec_selfservice",
+    "erpec_deuna",
+    "erpec_selfservice_deuna",
+    "erpec_website_entry",
+    "erpec_acceptance"
+  ],
+  "exitCode": 0,
+  "testsPerModule": {
+    "erpec_acceptance": 12,
+    "erpec_deuna": 75,
+    "erpec_payphone": 32,
+    "erpec_provision": 4,
+    "erpec_selfservice": 43,
+    "erpec_selfservice_deuna": 18,
+    "erpec_suite": 15,
+    "erpec_website_entry": 17
+  },
+  "testsTotal": 216,
+  "failedTotal": 0,
+  "scope": "Base vacía aislada; respuestas simuladas; sin llamadas a DEUNA ni PayPhone; sin datos del piloto",
+  "sourceDataCopied": false,
+  "regressionBaseline": {
+    "erpec_payphone": 32,
+    "erpec_provision": 4,
+    "erpec_suite": 15,
+    "erpec_selfservice_before": 29,
+    "erpec_selfservice_after": 43
+  },
+  "checks": [
+    "git diff --check sin errores sobre todo el cambio",
+    "61 archivos de texto sin BOM, CRLF ni mojibake",
+    "verify-project-state: 31 enlaces; test-governance 6/6",
+    "check-module-versions --check coherente"
+  ],
+  "notExecuted": [
+    "llamadas reales a DEUNA Sandbox (bloqueado externamente)",
+    "check-schema-drift sobre instancias existentes (modulos nuevos no instalados en ellas)",
+    "suite integrada completa local (la ejecuta CI sobre el SHA publicado)"
+  ]
+}

@@ -4,7 +4,7 @@
   "phaseCompleted": "ERPEC26-03",
   "phaseInProgress": "ERPEC26-04",
   "status": "partial-awaiting-external-validation",
-  "updatedAt": "2026-12-01T17:16:05.389Z",
+  "updatedAt": "2026-12-01T17:27:50.286Z",
   "filesModified": [
     ".dockerignore",
     ".github/CODEX_CONTEXT.md",
@@ -377,6 +377,7 @@
     "docs/evidencias/AuditLock.before-DEUEC26-03-20261201T164940Z.json",
     "docs/evidencias/AuditLock.before-DEUEC26-04-20261201T165530Z.json",
     "docs/evidencias/AuditLock.before-DEUEC26-05-20261201T171605Z.json",
+    "docs/evidencias/AuditLock.before-DEUEC26-06-20261201T172750Z.json",
     "docs/evidencias/AuditLock.before-DI06-00-20261106T131007Z.json",
     "docs/evidencias/AuditLock.before-DI06-A-20261106T131207Z.json",
     "docs/evidencias/AuditLock.before-DI06-B-20261106T131520Z.json",
@@ -517,6 +518,7 @@
     "docs/evidencias/DEUEC26/DEUEC26-03.json",
     "docs/evidencias/DEUEC26/DEUEC26-04.json",
     "docs/evidencias/DEUEC26/DEUEC26-05.json",
+    "docs/evidencias/DEUEC26/DEUEC26-06.json",
     "docs/evidencias/DI06/00.json",
     "docs/evidencias/DI06/A.json",
     "docs/evidencias/DI06/B.json",
@@ -838,7 +840,10 @@
     "DEUEC26-04: credencial invalida, ruta desconocida, cuerpos invalidos, estados no finales, reintento y discordancias verificados; sin datos personales en registros",
     "DEUEC26-05: suite de seis modulos en base aislada: 187 pruebas, 0 fallos (PayPhone 32/32 sin cambios, autoservicio 43, puente 18, DEUNA 75)",
     "DEUEC26-05: vistas, menus, selector de canal y progreso por canal expuestos; eleccion explicita nunca sustituida; DEUNA oculto si no esta disponible",
-    "DEUEC26-05: versiones y huellas de esquema registradas (erpec_selfservice 18.0.2.2.0, erpec_deuna 18.0.1.2.0, erpec_selfservice_deuna 18.0.1.0.0); matriz de aceptacion verificada (7 ciclos, sin referencias faltantes)"
+    "DEUEC26-05: versiones y huellas de esquema registradas (erpec_selfservice 18.0.2.2.0, erpec_deuna 18.0.1.2.0, erpec_selfservice_deuna 18.0.1.0.0); matriz de aceptacion verificada (7 ciclos, sin referencias faltantes)",
+    "DEUEC26-06: ocho modulos en base aislada (DEUNA, puente, autoservicio, PayPhone, aprovisionamiento, suite, website_entry y aceptacion): 216 pruebas, 0 fallos",
+    "DEUEC26-06: git diff --check sin errores; 61 archivos de texto sin BOM, CRLF ni mojibake; verify-project-state y test-governance en verde",
+    "DEUEC26-06: guia operativa docs/DEUNA_LOCAL.md y resultado de ejecucion del plan registrados con lo no ejecutado y su motivo; sin llamadas reales a DEUNA"
   ],
   "pendingChecks": [
     "OP24: eliminar 6 carpetas .cache/windows/recoveries/*/data con permisos de Windows (takeown/icacls como administrador)",
@@ -872,11 +877,12 @@
     "DI06-SEGUNDA-REVISION: commit/push y CI del cambio de importaciones pendientes; .git es de solo lectura en esta sesion",
     "DEUEC26: Sandbox DEUNA Negocios devolvió 401 en payment/info (revisión móvil R5); validar credenciales y punto de venta con DEUNA",
     "DEUEC26: registrar URL HTTPS del webhook y su encabezado propio en el Portal de Negocios; estado final de payment/info y campos sin confirmar",
-    "DEUEC26: confirmar por escrito tarjetas ecommerce, comisiones, abono y host de producción; producción requiere autorización específica"
+    "DEUEC26: confirmar por escrito tarjetas ecommerce, comisiones, abono y host de producción; producción requiere autorización específica",
+    "DEUEC26: revisar la ejecucion de CI del SHA publicado (suite integrada completa)"
   ],
   "fileHashes": {
     ".dockerignore": "4c0b680af42a8153b876fff7bd76491ae9b48690cd682bd3bdd6ec57f2ab01e1",
-    ".github/CODEX_CONTEXT.md": "66fce1d683e9083d17bb4ae522a9608d49654904adea8aff2894876cfb5361de",
+    ".github/CODEX_CONTEXT.md": "fe3ff2a3ba36dd7667ffd5ddc8179f6f00d3942b8dafb9c6262764f7c0acddef",
     ".github/prompts/ERPEC26-CM28-00.md": "22026ef94ee92d6cbd3306513c1f86f517862838a658a69b6d9a873dfb6535eb",
     ".github/prompts/ERPEC26-CM28-A.md": "72db6c0389e4ffd864dc16d72dd79796ec7894ac28b865edb203f47068fc24f1",
     ".github/prompts/ERPEC26-CM28-B.md": "8cd1b691fd940304c9b5cf4290ae828a29b3d2be71e0fda0605143d5d150ea0f",
@@ -1189,7 +1195,7 @@
     "docs/ALCANCE_DI25_05_PRIVACIDAD.md": "924208d46f03238986f74f720d9cd81d07d0cbe61159995dce757c2ce2a369f7",
     "docs/ARQUITECTURA_Y_CONTRATOS.md": "e07a5069c90cbba5147d30c497f56fb3f5789d1f1a2e7a79774e0f33e6d5d397",
     "docs/CONTINUIDAD_PRODUCTO_UX04.md": "1226de4b61b0df6a6b79df17e78f34d085f585b28fb675f34364bbc47d4ef50a",
-    "docs/DEUNA_LOCAL.md": "55e31c9ac1e73551e71c6b8aefd586ebcd36c1e621a498c4a7fe12292f0f99d7",
+    "docs/DEUNA_LOCAL.md": "27bcaef74f475d5f6a014395746b0b83d39ad2ea2d3556b708348d993aecd1aa",
     "docs/DI25-02_INTEGRIDAD_FISCAL.md": "61336746641b1e1b2b64d67beba03e3d5a17a4f876ce8bfe45dada325476e0eb",
     "docs/DI25-03_BORRADOR_RESPUESTAS_RESPONSABLE.md": "dfd70dc76de54276ed9bf6b19e2b2732f9f0e40eb623fe95f7edf0ca60ba3b12",
     "docs/DI25-03_CONTROLES_AUTOMATICOS.md": "17f007e0edad2d5ac5b88732b305ca2cd5ae7c211d5f4c5e9ceff5f47194730e",
@@ -1215,7 +1221,7 @@
     "docs/MONETIZACION_USUARIOS_CM28.md": "88472d096fa5014640e4c3ab1639758a8060be55e2b5c286096dec1f8781d816",
     "docs/NOMINA_SALIDA_FINIQUITO_NM27.md": "899fd1435faafc8960c4c616a2a463630c2b599fd8da292691fdcf116b739a38",
     "docs/OPERACION_COMERCIAL_CM28.md": "3d4933bc012eae195541ca56209e1ee439197e71daa892462f8a83d065fdaf9b",
-    "docs/PLAN_HAIKY_CANALES_PAGO_DEUNA_DEUEC26.md": "f603be699ba6cfc52193a641b9e9729a6f0c3836c54d9c94e9946a910eeefe7a",
+    "docs/PLAN_HAIKY_CANALES_PAGO_DEUNA_DEUEC26.md": "6071b0ff34a877bc0a74a5d5d84183cba8d285b39469aef89572e7321a6d271b",
     "docs/PLAN_HAIKY_COMERCIAL_MODULOS_ACTIVOS_CM28.md": "9a81bc9baf0135eb399aa680e5ab01ff08edc4fa4a2113842efa8bcfc774b897",
     "docs/PLAN_HAIKY_CONTRASTE_DIAGNOSTICO_DC02.md": "3191e128c87c8a60809b8a6be22000dfdbc864baa55d82ec1c38df746acde588",
     "docs/PLAN_HAIKY_DIAGNOSTICO_INTEGRAL_DI06.md": "0b88287a8bc2b6ef0a761e17e5747373bcc57020f9e6d628bd7b0c5fa651f75d",
@@ -1246,6 +1252,7 @@
     "docs/evidencias/AuditLock.before-DEUEC26-03-20261201T164940Z.json": "48d3f0cdd11e3885b21c67cae6a1ce298b9d3c52330fc07849ad0159ee8af2f9",
     "docs/evidencias/AuditLock.before-DEUEC26-04-20261201T165530Z.json": "de917f3e3df3a77627455748f816ce15a9e9715d050b94b415d5d933b5d9b002",
     "docs/evidencias/AuditLock.before-DEUEC26-05-20261201T171605Z.json": "b44a31b3eebf7ee8a6c8c804b57d969da1a61468ef1244b7cefc0b47a9ded7b3",
+    "docs/evidencias/AuditLock.before-DEUEC26-06-20261201T172750Z.json": "913443fe2594ce7591507c545f55f5f30cbb1159f2256cf69e7245b5be0d3320",
     "docs/evidencias/AuditLock.before-DI06-00-20261106T131007Z.json": "5ec2d1836413c150dcc65a498873e294087b3e8eda11d2c9d95c1ace0644a40b",
     "docs/evidencias/AuditLock.before-DI06-A-20261106T131207Z.json": "14d0393f47a95e42afc81a6c6492e9f54019e318d415c9532b6b3f7e125bef5e",
     "docs/evidencias/AuditLock.before-DI06-B-20261106T131520Z.json": "adbeab68ff0144c897940aa0bd200ca7e26677c8282ac05d7943e8e6350c1647",
@@ -1386,6 +1393,7 @@
     "docs/evidencias/DEUEC26/DEUEC26-03.json": "3691a998f6dd21216502e58cb2ccc91a8a73270fcc506c5d8c24612dd134e69c",
     "docs/evidencias/DEUEC26/DEUEC26-04.json": "ee2baa6160a263df3b97f6bb80b45bf2441af271344b4c89c5dcdc55db45e99d",
     "docs/evidencias/DEUEC26/DEUEC26-05.json": "48e7368618ffe7e4c0c4dffc2e692ee62d5adab3acc48743d8d8e683ff3d11e7",
+    "docs/evidencias/DEUEC26/DEUEC26-06.json": "9af87983e549ee1f0a64ca2fdf60552be3ed6f907520e4ba0c3da6c5fb71b912",
     "docs/evidencias/DI06/00.json": "cecfd639567ee16e2075f0b4cf79f68afe15294a33186357ce493e18e4d5ba86",
     "docs/evidencias/DI06/A.json": "15f67e028f1051fb13b1870c9a37eadb8bbd2d3ba014379a9e0f6c68e4e8dcd5",
     "docs/evidencias/DI06/B.json": "ec70da4e68035a42a6a7f20b12ff9b57ad893dbb6439ee6cbf31795c977e9193",
@@ -1514,9 +1522,9 @@
     "scripts/verify-project-state.cjs": "4671c3dbe483e52241dd83e840c6e0ed2901891d46ea61b9043f877af1027c73",
     "scripts/verify-rdep-dimm.py": "cfac718f167e7a1ba68d703dfbb71d288e346798bad388948e2a05535fd8724e"
   },
-  "previousAuditLockSnapshot": "docs/evidencias/AuditLock.before-DEUEC26-05-20261201T171605Z.json",
-  "previousAuditLockHash": "b44a31b3eebf7ee8a6c8c804b57d969da1a61468ef1244b7cefc0b47a9ded7b3",
-  "signature": "0b2e0fc97839cfb86c6d9ca64f36e0ec1f5fcd3af49c46119679d5264dee8adb",
+  "previousAuditLockSnapshot": "docs/evidencias/AuditLock.before-DEUEC26-06-20261201T172750Z.json",
+  "previousAuditLockHash": "913443fe2594ce7591507c545f55f5f30cbb1159f2256cf69e7245b5be0d3320",
+  "signature": "8309a979f4b9130f95fb8044879c01188eaace6cf6db1dae4b00e057f4d701d4",
   "taxProcess": {
     "phaseCompleted": "TX08",
     "status": "conciliacion-tarifas-instalada-verificada",
@@ -1653,17 +1661,19 @@
   "paymentChannelsDeunaDEUEC26": {
     "plan": "docs/PLAN_HAIKY_CANALES_PAGO_DEUNA_DEUEC26.md",
     "scope": "DEUNA Negocios, Sandbox, enlace de pago; PayPhone se conserva; sin producción",
-    "phaseCompleted": "DEUEC26-05",
-    "phaseInProgress": "DEUEC26-06",
-    "nextPhase": "DEUEC26-06",
-    "status": "in-progress-external-validation-pending",
+    "phaseCompleted": "DEUEC26-06",
+    "phaseInProgress": null,
+    "nextPhase": null,
+    "status": "completed-local-external-validation-pending",
     "phases": {
       "DEUEC26-00": "completed",
       "DEUEC26-01": "completed",
       "DEUEC26-02": "completed",
       "DEUEC26-03": "completed",
       "DEUEC26-04": "completed",
-      "DEUEC26-05": "completed"
-    }
+      "DEUEC26-05": "completed",
+      "DEUEC26-06": "completed"
+    },
+    "evidence": "docs/evidencias/DEUEC26/DEUEC26-06.json"
   }
 }

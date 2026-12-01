@@ -89,4 +89,22 @@ Sin migraciones de datos existentes: `erpec_deuna` es un módulo nuevo. Desinsta
 
 ## Resultado de ejecución
 
-Se completa en DEUEC26-06 con las evidencias reales de cada compuerta.
+Ejecutado el 01-12-2026 en base vacía aislada y con respuestas simuladas; evidencias en `docs/evidencias/DEUEC26/`. Guía operativa: [DEUNA_LOCAL.md](DEUNA_LOCAL.md).
+
+| Fase | Estado | Evidencia |
+|---|---|---|
+| DEUEC26-00 | completed-pass | Gobierno válido |
+| DEUEC26-01 | completed-pass | 60 pruebas de suite, aprovisionamiento, PayPhone y autoservicio sin fallos tras la extracción |
+| DEUEC26-02 | completed-pass | Configuración cifrada y cliente HTTP simulado: 30 pruebas |
+| DEUEC26-03 | completed-pass | Pago, confirmación y conciliación: 56 pruebas del módulo |
+| DEUEC26-04 | completed-pass | Webhook y retorno: 75 pruebas del módulo |
+| DEUEC26-05 | completed-pass | Frontend y selector de canal; seis módulos: 187 pruebas |
+| DEUEC26-06 | completed-pass (implementación local) | Ocho módulos, 216 pruebas, 0 fallos; PayPhone 32/32 sin cambios |
+
+**Pruebas por módulo (DEUEC26-06):** `erpec_deuna` 75, `erpec_selfservice_deuna` 18, `erpec_selfservice` 43 (29 previas más 14 nuevas), `erpec_payphone` 32, `erpec_provision` 4, `erpec_suite` 15, `erpec_website_entry` 17, `erpec_acceptance` 12.
+
+**Hallazgos propios corregidos durante la ejecución:** el secreto en claro permanecía en la caché del entorno tras guardarse (se invalida al cifrar); mis pruebas HTTP iniciales alcanzaban otro servidor local por un puerto compartido y se fijó un puerto libre propio; una expectativa errónea de una prueba (los campos monetarios ya redondean a dos decimales).
+
+**No ejecutado, con motivo:** ninguna llamada real a DEUNA Sandbox (bloqueado: credenciales, punto de venta y webhook sin validar con DEUNA); `check-schema-drift` sobre instancias existentes (los módulos nuevos no están instalados en ellas); la suite integrada completa se deja a la CI del SHA publicado.
+
+**Estado del canal:** implementado y probado localmente, **apagado por defecto y limitado a Sandbox**. No se declara homologación, cobro real, tarjetas ecommerce, comisiones, abono ni producción. Los pendientes externos de la sección anterior siguen abiertos.
