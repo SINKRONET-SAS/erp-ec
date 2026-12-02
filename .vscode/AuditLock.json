@@ -4,7 +4,7 @@
   "phaseCompleted": "ERPEC26-03",
   "phaseInProgress": "ERPEC26-04",
   "status": "partial-awaiting-external-validation",
-  "updatedAt": "2026-12-01T17:39:42.738Z",
+  "updatedAt": "2026-12-02T01:04:47.961Z",
   "filesModified": [
     ".dockerignore",
     ".github/CODEX_CONTEXT.md",
@@ -379,6 +379,7 @@
     "docs/evidencias/AuditLock.before-DEUEC26-05-20261201T171605Z.json",
     "docs/evidencias/AuditLock.before-DEUEC26-06-20261201T172750Z.json",
     "docs/evidencias/AuditLock.before-DEUEC26-06-R1-20261201T173942Z.json",
+    "docs/evidencias/AuditLock.before-DEUEC26-S1-20261202T010447Z.json",
     "docs/evidencias/AuditLock.before-DI06-00-20261106T131007Z.json",
     "docs/evidencias/AuditLock.before-DI06-A-20261106T131207Z.json",
     "docs/evidencias/AuditLock.before-DI06-B-20261106T131520Z.json",
@@ -520,6 +521,8 @@
     "docs/evidencias/DEUEC26/DEUEC26-04.json",
     "docs/evidencias/DEUEC26/DEUEC26-05.json",
     "docs/evidencias/DEUEC26/DEUEC26-06.json",
+    "docs/evidencias/DEUEC26/instalacion-fundador-ensayo.json",
+    "docs/evidencias/DEUEC26/instalacion-fundador.json",
     "docs/evidencias/DI06/00.json",
     "docs/evidencias/DI06/A.json",
     "docs/evidencias/DI06/B.json",
@@ -612,6 +615,7 @@
     "scripts/cm28-refresh-lab.py",
     "scripts/cm28-update-local.py",
     "scripts/cm28_provision.py",
+    "scripts/install-deuna.py",
     "scripts/install-fiscal.py",
     "scripts/manage-odoo.py",
     "scripts/provision-worker.py",
@@ -847,7 +851,10 @@
     "DEUEC26-06: git diff --check sin errores; 61 archivos de texto sin BOM, CRLF ni mojibake; verify-project-state y test-governance en verde",
     "DEUEC26-06: guia operativa docs/DEUNA_LOCAL.md y resultado de ejecucion del plan registrados con lo no ejecutado y su motivo; sin llamadas reales a DEUNA",
     "DEUEC26-06-R1: CI del SHA 9dd45f3 fallo solo en pip-audit por 4 CVE nuevos de soupsieve 2.9.2; se sube a 4.1.4 en requirements-linux.lock y requirements-windows.txt",
-    "DEUEC26-06-R1: soupsieve 4.1.4 validado con beautifulsoup4 4.15.0 y ofxparse; pip-audit sobre el lock de produccion sin vulnerabilidades conocidas"
+    "DEUEC26-06-R1: soupsieve 4.1.4 validado con beautifulsoup4 4.15.0 y ofxparse; pip-audit sobre el lock de produccion sin vulnerabilidades conocidas",
+    "DEUEC26-S1: ensayo aislado sobre copia de la base del fundador con filestore: instalacion y actualizacion sin errores, asientos identicos (4 asientos, 12 lineas, 505 cuentas, total 23.00), menus presentes, copia eliminada",
+    "DEUEC26-S1: instalacion real en el fundador con mantenimiento y respaldo completo; sin desfase de esquema; asientos identicos; erpec_deuna y erpec_selfservice_deuna instalados; DEUNA sin configuracion y apagado; autoservicio ofrece PayPhone y DEUNA; /autoservicio 200",
+    "DEUEC26-S1: no se cargaron credenciales ni se llamo a DEUNA; scripts/install-deuna.py con ensayo obligatorio previo a --apply"
   ],
   "pendingChecks": [
     "OP24: eliminar 6 carpetas .cache/windows/recoveries/*/data con permisos de Windows (takeown/icacls como administrador)",
@@ -882,7 +889,8 @@
     "DEUEC26: Sandbox DEUNA Negocios devolvió 401 en payment/info (revisión móvil R5); validar credenciales y punto de venta con DEUNA",
     "DEUEC26: registrar URL HTTPS del webhook y su encabezado propio en el Portal de Negocios; estado final de payment/info y campos sin confirmar",
     "DEUEC26: confirmar por escrito tarjetas ecommerce, comisiones, abono y host de producción; producción requiere autorización específica",
-    "DEUEC26: confirmar la CI del SHA con soupsieve 4.1.4 (suite integrada y auditoria de dependencias)"
+    "DEUEC26: confirmar la CI del SHA con soupsieve 4.1.4 (suite integrada y auditoria de dependencias)",
+    "DEUEC26-S1: apuntar la ruta pruebas.erpsk.com del tunel al 8199 (fundador); cargar credenciales de Sandbox y punto de venta en Configurar DEUNA; registrar el webhook en el Portal de Negocios"
   ],
   "fileHashes": {
     ".dockerignore": "4c0b680af42a8153b876fff7bd76491ae9b48690cd682bd3bdd6ec57f2ab01e1",
@@ -1258,6 +1266,7 @@
     "docs/evidencias/AuditLock.before-DEUEC26-05-20261201T171605Z.json": "b44a31b3eebf7ee8a6c8c804b57d969da1a61468ef1244b7cefc0b47a9ded7b3",
     "docs/evidencias/AuditLock.before-DEUEC26-06-20261201T172750Z.json": "913443fe2594ce7591507c545f55f5f30cbb1159f2256cf69e7245b5be0d3320",
     "docs/evidencias/AuditLock.before-DEUEC26-06-R1-20261201T173942Z.json": "55b151d13f4b8894315f77eae2975f1166245ab90fe1eee4f8bead37bced1b9f",
+    "docs/evidencias/AuditLock.before-DEUEC26-S1-20261202T010447Z.json": "4c1e224349985eb99063d100bd5d1839f46a415126f7c8f171cb4a3ad0bdac99",
     "docs/evidencias/AuditLock.before-DI06-00-20261106T131007Z.json": "5ec2d1836413c150dcc65a498873e294087b3e8eda11d2c9d95c1ace0644a40b",
     "docs/evidencias/AuditLock.before-DI06-A-20261106T131207Z.json": "14d0393f47a95e42afc81a6c6492e9f54019e318d415c9532b6b3f7e125bef5e",
     "docs/evidencias/AuditLock.before-DI06-B-20261106T131520Z.json": "adbeab68ff0144c897940aa0bd200ca7e26677c8282ac05d7943e8e6350c1647",
@@ -1399,6 +1408,8 @@
     "docs/evidencias/DEUEC26/DEUEC26-04.json": "ee2baa6160a263df3b97f6bb80b45bf2441af271344b4c89c5dcdc55db45e99d",
     "docs/evidencias/DEUEC26/DEUEC26-05.json": "48e7368618ffe7e4c0c4dffc2e692ee62d5adab3acc48743d8d8e683ff3d11e7",
     "docs/evidencias/DEUEC26/DEUEC26-06.json": "9af87983e549ee1f0a64ca2fdf60552be3ed6f907520e4ba0c3da6c5fb71b912",
+    "docs/evidencias/DEUEC26/instalacion-fundador-ensayo.json": "5762beabd42e20c6e2e9fab5391ba4e4ead4c2789af68f3379b23ec85515b184",
+    "docs/evidencias/DEUEC26/instalacion-fundador.json": "6675f6c00bf937601c5237f47d7c1d7ebf21b913cdfcee34b449376de9879936",
     "docs/evidencias/DI06/00.json": "cecfd639567ee16e2075f0b4cf79f68afe15294a33186357ce493e18e4d5ba86",
     "docs/evidencias/DI06/A.json": "15f67e028f1051fb13b1870c9a37eadb8bbd2d3ba014379a9e0f6c68e4e8dcd5",
     "docs/evidencias/DI06/B.json": "ec70da4e68035a42a6a7f20b12ff9b57ad893dbb6439ee6cbf31795c977e9193",
@@ -1491,6 +1502,7 @@
     "scripts/cm28-refresh-lab.py": "554c7460c35f62dd11cb90d16c6f3843b73d1b67303a720b0d4437213ad935af",
     "scripts/cm28-update-local.py": "192fd0531b0f4c4db6904120335a28073afe2f4ee360bdc3e7e5edc85cda737d",
     "scripts/cm28_provision.py": "994ffb8201247d0e698481a3a2132743768e28e434b93beca1c2ea8f771c3dc9",
+    "scripts/install-deuna.py": "ad5b4f0cc393dc69d6caae6ad43f1d8adea8094fa7c5b6bb61be1c705ebaf8d1",
     "scripts/install-fiscal.py": "8bdfccf1e866b5817d3716285113e9397bde0b4a91f6a567c53cd934e0b3dd3a",
     "scripts/manage-odoo.py": "4cb51af689a0c6381843a4c0c3008ffd942c3fb374b4f6ff98a348d86f038903",
     "scripts/provision-worker.py": "a171762886d5da4e55c46849f7e02ca894902904b8745154f5f4cae1f690c06a",
@@ -1528,9 +1540,9 @@
     "scripts/verify-project-state.cjs": "4671c3dbe483e52241dd83e840c6e0ed2901891d46ea61b9043f877af1027c73",
     "scripts/verify-rdep-dimm.py": "cfac718f167e7a1ba68d703dfbb71d288e346798bad388948e2a05535fd8724e"
   },
-  "previousAuditLockSnapshot": "docs/evidencias/AuditLock.before-DEUEC26-06-R1-20261201T173942Z.json",
-  "previousAuditLockHash": "55b151d13f4b8894315f77eae2975f1166245ab90fe1eee4f8bead37bced1b9f",
-  "signature": "f637d4e9f8a66c6b4c886a241e1e38926ee7c474114c41bf05232ad9458d2bd9",
+  "previousAuditLockSnapshot": "docs/evidencias/AuditLock.before-DEUEC26-S1-20261202T010447Z.json",
+  "previousAuditLockHash": "4c1e224349985eb99063d100bd5d1839f46a415126f7c8f171cb4a3ad0bdac99",
+  "signature": "10d0f2779b61dd4f32e8bf91774ad4d2516d391d073de170814751f7a9d93b66",
   "taxProcess": {
     "phaseCompleted": "TX08",
     "status": "conciliacion-tarifas-instalada-verificada",
