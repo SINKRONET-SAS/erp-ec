@@ -26,6 +26,6 @@ class MatrixCase(TransactionCase):
         self.assertFalse(missing, 'Roles de la matriz sin prueba: %s' % missing)
 
     def test_all_required_cycles_and_roles_are_listed(self):
-        self.assertEqual(len(CYCLES), 7)
+        self.assertEqual(len(CYCLES), 8)
         for needle in ('vendedor', 'comprador', 'operario', 'nómina', 'contador', 'administrador', 'multiempresa', 'concurrente'):
             self.assertTrue(any(needle in role for role in ROLES), needle)

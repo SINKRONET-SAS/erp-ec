@@ -1,9 +1,12 @@
 """Datos sintéticos de las pruebas de cobros externos. Ningún valor es una credencial ni un dato personal real."""
+import base64
 import copy
 import uuid
 
 from odoo import Command
 from odoo.tests.common import TransactionCase
+
+from odoo.addons.erpec_fiscal_native.tests.test_xades import ISSUER_RUC, P12_PASSWORD, _build_certificate
 
 BUYER_RUC = '1790011674001'
 
@@ -32,11 +35,10 @@ def body(reference='PEDIDO-0001', **changes):
     return copy.deepcopy(value)
 
 
-class CheckoutCase(TransactionCase):
-    """Empresa con aplicación de autoridad externa completa: la vía que no necesita certificado ni punto de emisión."""
+class CheckoutData:
+    """Datos de integración reutilizados por las pruebas ORM y HTTP."""
 
-    def setUp(self):
-        super().setUp()
+    def prepare_checkout_data(self):
         self.env = self.env(user=self.env.ref('base.user_admin'), su=False,
                             context=dict(self.env.context, allowed_company_ids=[self.env.company.id], no_reset_password=True))
         self.company = self.env.company
@@ -72,3 +74,40 @@ class CheckoutCase(TransactionCase):
     def receive(self, app, value=None, key=None):
         value = value or body()
         return self.orders._receive(app, value, key or 'IDEM-' + value['externalReference'], uuid.uuid4().hex)
+
+    def prepare_native(self, emission='009'):
+        """Empresa ecuatoriana con punto de emisión y certificado sintético; devuelve su diario de ventas."""
+        self.env.user.write({'groups_id': [Command.link(self.env.ref('account.group_account_user').id)]})
+        self.company.write({'country_id': self.env.ref('base.ec').id})
+        self.company._onchange_country_id()
+        self.company.with_context(no_vat_validation=True).write({
+            'vat': ISSUER_RUC, 'street': 'Matriz de ensayo', 'ec_native_ordinary': True, 'ec_native_accounting': 'SI'})
+        point = self.env['erpec.fiscal.point'].create({
+            'establishment': '001', 'establishment_name': 'Matriz', 'establishment_address': 'Av. Principal 123',
+            'emission': emission, 'name': 'Caja integraciones'})
+        p12, _key, _cert, _now = _build_certificate()
+        self.certificate = self.env['erpec.fiscal.certificate'].sudo().create({
+            'company_id': self.company.id, 'p12_file': base64.b64encode(p12), 'p12_password': P12_PASSWORD.decode()})
+        self.certificate.action_verify()
+        return point.journal_ids
+
+    def authorized_response(self, emission):
+        """Respuesta sintética de autorización del SRI para una emisión de 100 + IVA 15 %."""
+        key = emission.access_key
+        xml = ('<factura id="comprobante" version="2.1.0"><infoTributaria><claveAcceso>' + key +
+               '</claveAcceso></infoTributaria><infoFactura><importeTotal>115.00</importeTotal>'
+               '<totalSinImpuestos>100.00</totalSinImpuestos><totalDescuento>0.00</totalDescuento>'
+               '<razonSocialComprador>Cliente sintético integrado</razonSocialComprador>'
+               '<identificacionComprador>' + BUYER_RUC + '</identificacionComprador>'
+               '<direccionComprador>Dirección sintética 123</direccionComprador><fechaEmision>01/12/2026</fechaEmision>'
+               '<propina>0.00</propina><totalConImpuestos/><pagos><pago><formaPago>20</formaPago><total>115.00</total></pago></pagos>'
+               '</infoFactura><detalles/></factura>')
+        return {'comprobante': xml.encode('utf-8'), 'numero': key, 'fecha': '2026-12-01T10:00:00-05:00'}
+
+
+class CheckoutCase(CheckoutData, TransactionCase):
+    """Empresa con aplicación de autoridad externa completa: la vía que no necesita certificado ni punto de emisión."""
+
+    def setUp(self):
+        super().setUp()
+        self.prepare_checkout_data()

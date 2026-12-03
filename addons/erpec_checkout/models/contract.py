@@ -16,7 +16,8 @@ from odoo.addons.erpec_base.money import cents
 CONTRACT_VERSION = '1.0'
 PROFILES = [('checkout', 'Cobros externos (bloque collection obligatorio)'),
             ('snf26r1', 'Compatibilidad SKNOMINA y Facturador (cobro tomado de metadata)')]
-REFERENCE_RE = re.compile(r'[A-Za-z0-9][A-Za-z0-9._:/-]{0,63}')
+# La referencia forma parte de la ruta de consulta: no admite barras.
+REFERENCE_RE = re.compile(r'[A-Za-z0-9][A-Za-z0-9._:-]{0,63}')
 IDEMPOTENCY_RE = re.compile(r'[\x21-\x7e]{1,128}')
 GATEWAY_RE = re.compile(r'[a-z0-9][a-z0-9_-]{0,31}')
 TRANSACTION_RE = re.compile(r'[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}')
@@ -201,7 +202,7 @@ def parse(body, profile):
         raise CheckoutError('PAYLOAD_TOO_LARGE', 'La solicitud supera %d KB.' % (MAX_BODY_BYTES // 1024), 413)
     reference = text(data.get('externalReference'), 'externalReference', 64)
     if not REFERENCE_RE.fullmatch(reference):
-        invalid('externalReference', 'usa letras, números y . _ : / -')
+        invalid('externalReference', 'usa letras, números y . _ : -')
     invoice = block(data.get('invoice'), 'invoice')
     if str(invoice.get('currency') or 'USD').strip().upper() != 'USD':
         invalid('invoice.currency', 'solo se admite USD.')

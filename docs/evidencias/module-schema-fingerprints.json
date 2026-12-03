@@ -1,7 +1,7 @@
 {
  "erpec_acceptance": {
   "schema": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-  "version": "18.0.1.0.0"
+  "version": "18.0.1.1.0"
  },
  "erpec_assets": {
   "schema": "8ad2bc671d2621b2867b3ebca20340c2ccddeb78150ebb9c9d7415eb0739e60f",
@@ -12,8 +12,8 @@
   "version": "18.0.1.2.0"
  },
  "erpec_checkout": {
-  "schema": "e5c2638b14d11a53cc714f8e6ecf2a815d745ca5e99a04049dd994d54de415b9",
-  "version": "18.0.1.1.0"
+  "schema": "6cfb0d55afd62ceb2916bb3eb9fd9cc47bb8fb02fc92f1735cd4d3df17a2748e",
+  "version": "18.0.1.2.0"
  },
  "erpec_data_protection": {
   "schema": "c239235e00088536967c2d333d4b537fa4505c8a3b9ecf1afc85aca240cb600e",

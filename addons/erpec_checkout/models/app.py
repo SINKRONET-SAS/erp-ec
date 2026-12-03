@@ -56,6 +56,7 @@ class Application(models.Model):
     window_count = fields.Integer(readonly=True, copy=False)
     blocking = fields.Text('Pendientes y siguiente acción', compute='_compute_status', compute_sudo=True)
     status = fields.Char('Preparación', compute='_compute_status', compute_sudo=True)
+    endpoint_url = fields.Char('Dirección de registro', compute='_compute_endpoint_url', compute_sudo=True)
     _sql_constraints = [('code_unique', 'unique(company_id,code)', 'Ya existe una aplicación con este identificador en la empresa.'),
                         ('key_unique', 'unique(key_hash)', 'Clave duplicada.')]
 
@@ -96,6 +97,11 @@ class Application(models.Model):
                 record.status = 'Bloqueada: el plan contratado no incluye esta conexión de integración.'
             else:
                 record.status = 'Recibiendo cobros.'
+
+    def _compute_endpoint_url(self):
+        base = self.env['ir.config_parameter'].sudo().get_param('web.base.url', '').rstrip('/')
+        for record in self:
+            record.endpoint_url = base + '/erpec/integrations/v1/checkouts'
 
     @api.constrains('code')
     def _check_code(self):

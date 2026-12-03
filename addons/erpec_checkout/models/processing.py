@@ -6,14 +6,17 @@ emisión real.
 """
 import logging
 from decimal import Decimal
+from urllib.parse import quote
 
 from psycopg2 import errors as pg_errors
 from odoo import Command, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.addons.erpec_base.money import cents
+from odoo.addons.erpec_entitlements.models import denied
 
 _logger = logging.getLogger(__name__)
 
+BASE_PATH = '/erpec/integrations/v1'
 TIMEZONE = 'America/Guayaquil'
 IDENTIFICATION_XMLID = {'04': 'l10n_ec.ec_ruc', '05': 'l10n_ec.ec_dni', '06': 'l10n_ec.ec_passport'}
 # Alcance del motor de emisión propio: ampliarlo exige ampliar el contrato fiscal, no suponer valores.
@@ -84,7 +87,7 @@ class Order(models.Model):
         """Entorno de registro: usuario administrador, limitado a la empresa de la aplicación y en hora de Ecuador."""
         self.ensure_one()
         company = self.sudo().company_id
-        admin = self.env.ref('base.user_admin')
+        admin = self.sudo().env.ref('base.user_admin')
         env = self.env(user=admin.id, su=True, context={'allowed_company_ids': [company.id], 'tz': TIMEZONE,
                                                          'lang': admin.lang, 'no_reset_password': True})
         return self.with_env(env)
@@ -171,6 +174,8 @@ class Order(models.Model):
                      self.correlation_id, self.env.uid, app.code)
 
     def _check_native_scope(self, data):
+        if denied(self.env['erpec.fiscal.emission'], 'create'):
+            raise ValidationError('El plan contratado no incluye facturación electrónica.')
         if data['customer']['type'] not in NATIVE_BUYERS:
             raise ValidationError('La emisión del ERP solo admite compradores con RUC o cédula.')
         if data['payment_code'] not in NATIVE_PAYMENT_CODES:
@@ -272,6 +277,39 @@ class Order(models.Model):
         move.write(values)
         return sale, move
 
+    # --- Respuesta a la aplicación de origen -----------------------------------------------------------------------
+
+    def _authorized_emission(self):
+        """Emisión propia autorizada de esta solicitud, o un conjunto vacío."""
+        self.ensure_one()
+        order = self._worker()
+        if order.state != 'completed' or order.fiscal_authority != 'erp':
+            return order.env['erpec.fiscal.emission']
+        return order.move_id.ec_fiscal_emission_ids.filtered(lambda row: row.state == 'authorized')[:1]
+
+    def _describe(self, repeated=False):
+        """Situación de una solicitud con las claves que ya leen SKNOMINA y el Facturador."""
+        self.ensure_one()
+        order = self._worker()
+        state, number, access_key, message = order._fiscal_summary()
+        root = '%s%s/checkouts/%s' % (order.env['ir.config_parameter'].get_param('web.base.url', '').rstrip('/'), BASE_PATH,
+                                      quote(order.reference, safe=''))
+        ride = xml = None
+        if state == 'invoice_authorized':
+            emission = order._authorized_emission()
+            if emission:
+                ride = root + '/ride' if emission.ride_pdf else None
+                xml = root + '/xml' if emission.xml_authorized else None
+            else:
+                job = order.move_id.ec_fiscal_job_ids[:1]
+                ride, xml = job.ride_url or None, job.xml_url or None
+        return {'contractVersion': '1.0', 'source': 'ERP_EC', 'facturadorRequestId': 'ERPEC-%d' % order.id,
+                'facturaId': str(order.move_id.id) if order.move_id else None, 'externalReference': order.reference,
+                'idempotencyKey': order.idempotency_key, 'estado': state, 'numero': number or None,
+                'claveAcceso': access_key or None, 'rideUrl': ride, 'xmlUrl': xml, 'mensaje': message or None,
+                'rawStatus': order.state, 'fiscalAuthority': order.fiscal_authority, 'idempotent': repeated,
+                'statusUrl': root, 'correlationId': order.correlation_id}
+
     # --- Emisión ----------------------------------------------------------------------------------------------------
 
     def _emit(self):
@@ -324,6 +362,29 @@ class Order(models.Model):
 
 class Move(models.Model):
     _inherit = 'account.move'
+
+    ec_checkout_order_ids = fields.One2many('erpec.checkout.order', 'move_id', string='Checkouts externos', copy=False)
+    ec_checkout_note = fields.Char('Origen externo', compute='_compute_ec_checkout_note', compute_sudo=True)
+
+    @api.depends('ec_checkout_order_ids.fiscal_authority')
+    def _compute_ec_checkout_note(self):
+        for move in self:
+            order = move.ec_checkout_order_ids[:1]
+            if not order:
+                move.ec_checkout_note = False
+                continue
+            origin = 'Registrada desde %s, referencia %s.' % (order.app_id.name, order.reference)
+            if order.fiscal_authority == 'external':
+                origin += ' Comprobante %s emitido por el origen: no lo emitas desde el ERP.' % order.external_number
+            move.ec_checkout_note = origin
+
+    def action_open_checkout(self):
+        self.ensure_one()
+        self.check_access('read')
+        order = self.sudo().ec_checkout_order_ids[:1]
+        if not order:
+            raise UserError('Esta factura no proviene de un checkout externo.')
+        return {'type': 'ir.actions.act_window', 'res_model': 'erpec.checkout.order', 'res_id': order.id, 'view_mode': 'form'}
 
     def _check_checkout_authority(self):
         """Impide una segunda autoridad sobre una factura cuyo comprobante emitió el sistema de origen."""

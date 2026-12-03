@@ -26,6 +26,7 @@ class TestContract(TransactionCase):
     def test_rejects_invalid_values_naming_the_field(self):
         cases = [
             (body(externalReference='con espacios'), 'externalReference'),
+            (body(externalReference='con/barra'), 'externalReference'),
             (body(customer__identification='123'), 'customer.identification'),
             (body(customer__identificationType='07'), 'customer.identificationType'),
             (body(customer__address=None), 'customer.address'),

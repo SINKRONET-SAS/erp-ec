@@ -45,9 +45,15 @@ class TestIntake(CheckoutCase):
         biller = new_test_user(self.env, login='checkout_facturacion', groups='base.group_user,account.group_account_invoice')
         outsider = new_test_user(self.env, login='checkout_interno', groups='base.group_user')
         self.assertEqual(order.with_user(biller).read(['reference'])[0]['reference'], 'PEDIDO-0001')
-        for user in (biller, outsider):
-            with self.assertRaises(AccessError):
-                app.with_user(user).read(['name'])
+        with self.assertRaises(AccessError):
+            app.with_user(outsider).read(['name'])
+        self.assertEqual(app.with_user(biller).read(['name'])[0]['name'], app.name)
+        with self.assertRaises(AccessError):
+            app.with_user(biller).read(['key_hash'])
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            app.with_user(biller).write({'enabled': False})
+        with self.assertRaises(AccessError):
+            app.with_user(biller)._issue_key()
         with self.assertRaises(AccessError):
             order.with_user(outsider).read(['reference'])
         with self.assertRaises(ValidationError), self.cr.savepoint():

@@ -24,6 +24,7 @@ Sin migraciones de datos: PayPhone conserva sus modelos, rutas y credenciales.
 |---|---|
 | `erpec_deuna` | Configuración privada por organización, pago por contrato, cola y conciliación, webhook y retorno públicos, vistas y menús |
 | `erpec_selfservice_deuna` | Puente que añade DEUNA como canal del autoservicio (se instala solo si están ambos módulos) |
+| `erpec_deuna_invoice` | Cobro DEUNA sobre facturas de clientes y registro de su cobranza (DCI26-02) |
 | `erpec_selfservice` | Campo `gateway`, catálogo de canales y selector; no depende de DEUNA |
 | `erpec_provision` | `_settle_confirmed_payment` y `_payment_contract_digest`, compartidos por PayPhone y DEUNA |
 
@@ -37,6 +38,14 @@ Menús ERP EC, solo administración: **Configurar DEUNA** y **Pagos DEUNA**.
 4. **Pagos DEUNA**: crear un pago de un contrato con cobrador DEUNA (`billing_owner = deuna_test`), **Preparar cobro**, **Abrir pago en DEUNA**. Una cola durable crea el cobro; actualizar la pantalla en un minuto.
 5. DEUNA notifica por el webhook; el servidor consulta `payment/info` y solo entonces aprueba. La cola concilia el contrato (una sola activación y una sola instancia).
 6. Autoservicio: el cliente elige el canal. Sin elección se usa PayPhone. Si el canal elegido deja de estar disponible, el sistema informa y se detiene; no cambia de canal.
+
+## Cobrar una factura de cliente (módulo `erpec_deuna_invoice`, solo Sandbox)
+
+1. En **Configurar DEUNA**, además de lo anterior, elegir el **Diario de cobranza de facturas** (banco o caja de la empresa, con cuenta de pagos pendientes).
+2. En la factura contabilizada en USD con saldo, facturación pulsa **Cobrar con DEUNA** (por el saldo pendiente) y luego **Abrir pago DEUNA** y **Consultar pago DEUNA**.
+3. Solo tras la confirmación con `payment/info` se registra el cobro y se concilia con la factura, una sola vez. Si la factura cambió o ya se pagó por otra vía, el pago queda en **Revisión necesaria** y no se registra un segundo cobro.
+
+Un cobro de ensayo registra un asiento real en la base donde se ejecute: usar solo bases de pruebas. Para registrar ventas cobradas en el checkout de otra aplicación (incluida DEUNA operada por ella), ver [INTEGRACION_CHECKOUT_EXTERNO.md](INTEGRACION_CHECKOUT_EXTERNO.md).
 
 ## Reglas de seguridad que el código impone
 

@@ -1,6 +1,6 @@
 # Matriz de capacidades y dependencias
 
-Corte documental: 02-10-2026. Sustituye las decisiones iniciales como descripción del estado actual; la historia permanece en Git. Base Community fijada en [upstream.json](../upstream.json), auditada en [community-audit.json](evidencias/community-audit.json). El inventario de [referencia Enterprise](evidencias/localizacion-ecuador.json) no es el origen de distribución.
+Corte documental: 02-10-2026; EC13 y EC14 añadidas el 03-12-2026 (DCI26). Sustituye las decisiones iniciales como descripción del estado actual; la historia permanece en Git. Base Community fijada en [upstream.json](../upstream.json), auditada en [community-audit.json](evidencias/community-audit.json). El inventario de [referencia Enterprise](evidencias/localizacion-ecuador.json) no es el origen de distribución.
 
 | ID | Capacidad | Implementación y evidencia | Límite vigente |
 |---|---|---|---|
@@ -16,6 +16,8 @@ Corte documental: 02-10-2026. Sustituye las decisiones iniciales como descripci�
 | EC10 | API Facturador | erpec_fiscal_connector con CUSTOM, contrato 1.0 e idempotencia | No asumir otros documentos admitidos; autoridad única por comprobante |
 | EC11 | Facturación de suscripciones SKNOMINA | Contrato fuente separado de documentos de clientes; fase 01 | No se modifica ni se acredita ejecución actual de ese producto |
 | EC12 | Planes, derechos, usuarios y provisión | erpec_entitlements, erpec_selfservice y worker; [CM28](PLAN_HAIKY_COMERCIAL_MODULOS_ACTIVOS_CM28.md) | Tarifas/operación productiva y correspondencias externas requieren validación |
+| EC13 | Cobro DEUNA de contratos y facturas | erpec_deuna, erpec_selfservice_deuna y erpec_deuna_invoice; [DEUNA](DEUNA_LOCAL.md) | Solo Sandbox, apagado por defecto; credenciales (401), webhook y producción pendientes con DEUNA |
+| EC14 | Venta, factura y cobranza de checkouts externos | erpec_checkout; [guía de integración](INTEGRACION_CHECKOUT_EXTERNO.md) | Ninguna aplicación de origen conectada; el ERP no verifica el cobro con la pasarela ajena; emisión limitada a RUC/cédula, IVA 0/15 y régimen general |
 
 Los módulos Enterprise OPL-1/OEEL-1 del diagnóstico solo son referencias de capacidad, no dependencias autorizadas del producto propio. No atribuir a una auditoría de manifiestos la validación de bibliotecas, normas o servicios externos.
 

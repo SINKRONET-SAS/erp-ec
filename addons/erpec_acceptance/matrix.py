@@ -58,6 +58,20 @@ CYCLES = {
         ('elección explícita de canal sin sustitución silenciosa', 'erpec_selfservice_deuna', 'test_bridge.py',
          'test_explicit_deuna_never_falls_back_to_payphone_when_unavailable'),
     ],
+    'cobro externo y de facturas -> venta -> factura -> cobranza sin duplicar': [
+        ('checkout externo: cliente, venta, factura y cobro una sola vez', 'erpec_checkout', 'test_processing.py',
+         'test_registers_customer_sale_invoice_and_collection_exactly_once'),
+        ('totales distintos de lo cobrado no registran nada', 'erpec_checkout', 'test_processing.py',
+         'test_totals_must_match_to_the_cent'),
+        ('un comprobante del origen no admite una segunda autoridad', 'erpec_checkout', 'test_processing.py',
+         'test_the_erp_never_becomes_a_second_authority_for_an_external_document'),
+        ('cuerpo de SKNOMINA por HTTP, emisión simulada y documentos', 'erpec_checkout', 'test_http.py',
+         'test_sknomina_body_is_accepted_unchanged_and_documents_follow_authorization'),
+        ('DEUNA sobre factura: una sola cobranza', 'erpec_deuna_invoice', 'test_invoice_charge.py',
+         'test_confirmation_registers_exactly_one_collection'),
+        ('DEUNA sobre factura pagada por otra vía queda en revisión', 'erpec_deuna_invoice', 'test_invoice_charge.py',
+         'test_invoice_paid_elsewhere_is_left_for_review_without_a_second_collection'),
+    ],
 }
 
 # rol / aspecto -> (módulo, archivo, método)

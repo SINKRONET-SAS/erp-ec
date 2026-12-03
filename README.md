@@ -7,6 +7,8 @@ ERP sobre Odoo Community 18 con módulos propios de fiscalidad Ecuador, nómina,
 - [Arquitectura y autoridades](docs/ARQUITECTURA_Y_CONTRATOS.md).
 - [Contexto de continuidad](.github/CODEX_CONTEXT.md).
 - [Reglas](RULES.md).
+- [Integración de cobros externos](docs/INTEGRACION_CHECKOUT_EXTERNO.md) y [canal DEUNA](docs/DEUNA_LOCAL.md).
+- [Diagnóstico y plan DCI26](docs/PLAN_HAIKY_DIAGNOSTICO_COBROS_INTEGRACIONES_DCI26.md).
 - [Contraste del diagnóstico recibido](docs/DIAGNOSTICO_CONTRASTADO_DC02.md) y [Plan Haiky DC02](docs/PLAN_HAIKY_CONTRASTE_DIAGNOSTICO_DC02.md).
 - [Localización del fundador y accesos](docs/FUNDADOR_LOCALIZACION_ECUADOR.md).
 - [Evidencia histórica CM28](docs/evidencias/CM28/CM28-G-cierre.json).

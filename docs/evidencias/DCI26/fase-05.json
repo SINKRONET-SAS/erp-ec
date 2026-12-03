@@ -1,0 +1,33 @@
+{
+  "plan": "DCI26",
+  "phase": "DCI26-05",
+  "date": "2026-12-03",
+  "afterChange": {
+    "command": "scripts/verify-deuna.py",
+    "modules": [
+      "erpec_acceptance",
+      "erpec_checkout"
+    ],
+    "testsReported": 45,
+    "testsPerModule": {
+      "erpec_acceptance": "12",
+      "erpec_checkout": "49"
+    },
+    "failed": 0,
+    "database": "temporal, eliminada"
+  },
+  "delivered": [
+    "Interfaz HTTP 1.0: capacidades, registro, consulta y descarga de RIDE/XML autorizados",
+    "Pantallas y menús de aplicaciones y checkouts; aviso y acceso en la factura",
+    "docs/INTEGRACION_CHECKOUT_EXTERNO.md, docs/DEUNA_LOCAL.md, docs/MATRIZ_CAPACIDADES.md, README.md",
+    "Ciclo de aceptación de cobro externo y de facturas"
+  ],
+  "defectsFoundAndFixed": [
+    "erpec_acceptance no declaraba erpec_data_protection, que sus pruebas usan"
+  ],
+  "sourcesReadOnly": [
+    "nuevo_nomina",
+    "sinkroniq-mobile"
+  ],
+  "limits": "SRI simulado; ninguna aplicación de origen conectada ni modificada; sin instalar en instancias vivas"
+}
