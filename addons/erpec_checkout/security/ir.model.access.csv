@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+app_admin,Aplicaciones integradas,model_erpec_checkout_app,base.group_system,1,1,1,0
+gateway_admin,Pasarelas de aplicaciones,model_erpec_checkout_gateway,base.group_system,1,1,1,1
+order_admin,Checkouts externos administración,model_erpec_checkout_order,base.group_system,1,1,0,0
+order_billing,Checkouts externos facturación,model_erpec_checkout_order,account.group_account_invoice,1,0,0,0

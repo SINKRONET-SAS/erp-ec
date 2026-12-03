@@ -1,0 +1,42 @@
+{
+  "plan": "DCI26",
+  "phase": "DCI26-03",
+  "date": "2026-12-03",
+  "afterChange": {
+    "command": "scripts/verify-deuna.py",
+    "runs": [
+      {
+        "modules": [
+          "erpec_checkout",
+          "erpec_base"
+        ],
+        "testsPerModule": {
+          "erpec_checkout": "18",
+          "erpec_base": "16"
+        },
+        "failed": 0
+      },
+      {
+        "modules": [
+          "erpec_checkout",
+          "erpec_deuna"
+        ],
+        "testsPerModule": {
+          "erpec_deuna": "76"
+        },
+        "failed": 0,
+        "nota": "corrida en la que erpec_checkout aún tenía un fallo de prueba, corregido antes de las corridas finales; erpec_deuna sin fallos"
+      }
+    ],
+    "database": "temporal, eliminada"
+  },
+  "delivered": [
+    "erpec_checkout: aplicaciones apagadas por defecto, clave guardada solo como SHA-256, pasarelas, cuotas del plan y límite por minuto",
+    "erpec_checkout: bandeja idempotente por referencia, clave de idempotencia y transacción, con contrato 1.0 validado",
+    "erpec_base: conversión exacta a centavos compartida con erpec_deuna"
+  ],
+  "defectsFoundAndFixed": [
+    "La solicitud recién creada se devolvía con la marca interna de escritura; ahora se devuelve sin ella"
+  ],
+  "limits": "sin procesamiento contable ni rutas HTTP (fases 04 y 05); sin instalar en instancias vivas"
+}

@@ -9,7 +9,11 @@
  },
  "erpec_base": {
   "schema": "f12368d2ea249e7f235a7f819970c9dc48455a43205fb5abdcb1d8164dd61d26",
-  "version": "18.0.1.1.0"
+  "version": "18.0.1.2.0"
+ },
+ "erpec_checkout": {
+  "schema": "2c906a4db907e98b3cea7f06836407eb4affbebc44677158e00b3af794668cc3",
+  "version": "18.0.1.0.0"
  },
  "erpec_data_protection": {
   "schema": "c239235e00088536967c2d333d4b537fa4505c8a3b9ecf1afc85aca240cb600e",
@@ -17,7 +21,7 @@
  },
  "erpec_deuna": {
   "schema": "e47874da0a767c01dd4ad6b8303f932746c33fbedac0882ee10d06d295d79256",
-  "version": "18.0.1.3.0"
+  "version": "18.0.1.3.1"
  },
  "erpec_deuna_invoice": {
   "schema": "337915811bb6a8165abb51b9c21a7b7bb51d2c6d8b8f52155828a18a166faba7",

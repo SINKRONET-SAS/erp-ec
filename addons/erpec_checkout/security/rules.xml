@@ -1,0 +1,5 @@
+<odoo>
+<record id="app_company_rule" model="ir.rule"><field name="name">Aplicaciones integradas por empresa</field><field name="model_id" ref="model_erpec_checkout_app"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+<record id="gateway_company_rule" model="ir.rule"><field name="name">Pasarelas por empresa</field><field name="model_id" ref="model_erpec_checkout_gateway"/><field name="domain_force">[('app_id.company_id','in',company_ids)]</field></record>
+<record id="order_company_rule" model="ir.rule"><field name="name">Checkouts externos por empresa</field><field name="model_id" ref="model_erpec_checkout_order"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+</odoo>
