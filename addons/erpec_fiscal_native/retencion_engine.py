@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 from lxml import etree
 
-from .engine import access_key, money, append_info_adicional
+from .engine import PAYMENT_CODES, access_key, money, append_info_adicional
 from .retention_catalog import INCOME
 
 DOC_TYPE = '07'
@@ -41,7 +41,7 @@ def generate(data):
         raise ValueError('Indica el código de sustento tributario (2 dígitos).')
     if not re.fullmatch(r'[0-9]{3}-[0-9]{3}-[0-9]{9}',support.get('doc_number') or ''):
         raise ValueError('El comprobante de sustento requiere establecimiento-punto-secuencial (3-3-9).')
-    if support.get('payment') not in ('01','15','16','17','18','19','20','21'):
+    if support.get('payment') not in PAYMENT_CODES:
         raise ValueError('Selecciona una forma de pago válida del catálogo SRI.')
     if not data.get('lines'):
         raise ValueError('La retención requiere al menos un concepto.')

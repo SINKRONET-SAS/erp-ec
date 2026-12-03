@@ -1,0 +1,40 @@
+{
+  "plan": "DCI26",
+  "phase": "DCI26-06",
+  "date": "2026-12-03",
+  "suite": {
+    "command": ".venv/Scripts/python.exe scripts/test-integrated.py",
+    "tests": 894,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 3,
+    "database": "temporal, eliminada al terminar",
+    "baselineTests": 831
+  },
+  "governance": {
+    "verify-project-state": "válido",
+    "test-governance": "6/6",
+    "test-project-state": "6/6",
+    "test-di25-demo-runner": "7 casos",
+    "test-di06-calculations": "11 casos",
+    "test-linux-runner": "3 casos",
+    "render-di25-matrix": "sin diferencias",
+    "check-module-versions": "sin desfase, 31 módulos",
+    "git diff --check": "sin avisos"
+  },
+  "textScan": "sin BOM ni mojibake propio; coincidencias legítimas conocidas (H9)",
+  "secretScan": "solo valores sintéticos de pruebas en el árbol; sin coincidencias de claves o tokens en el historial",
+  "schemaDrift": "sin desfase en fundador, demo, a, b y respaldo del fundador; columna conocida ausente en el respaldo de la demo; configuración shared no revisable (sin db_name fijo)",
+  "defectsFoundAndFixed": [
+    "H12: las colas de DEUNA y PayPhone se detenían ante un UserError o un error inesperado",
+    "H13: la fecha en UTC de los orígenes habría detenido los checkouts entre las 19:00 y las 24:00 de Ecuador",
+    "H14: test_connector.py con CRLF en disco habría fallado verify-governance --git; el sellador ahora lo rechaza (probado: rechaza sin crear archivos)",
+    "Duplicaciones unificadas: formas de pago SRI, conversión a centavos, errores de concurrencia y ruta base de la API",
+    "El plan nombraba el perfil snf26r1-compat; el valor real es snf26r1"
+  ],
+  "sourcesReadOnly": [
+    "nuevo_nomina",
+    "sinkroniq-mobile"
+  ],
+  "limits": "sin llamadas a DEUNA, PayPhone ni SRI; sin instalar ni actualizar instancias vivas; aplicaciones de origen sin conectar"
+}

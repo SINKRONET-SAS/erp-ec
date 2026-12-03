@@ -1,12 +1,13 @@
 """Cobros PayPhone, confirmación remota y conciliación durable con la suite."""
 import logging
 import uuid
-from decimal import Decimal
 from urllib.parse import urlsplit
 
 import requests
+from psycopg2 import errors as pg_errors
 from odoo import api, fields, models
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.addons.erpec_base.money import cents
 from odoo.addons.erpec_suite.models.commercial import administrator
 from odoo.addons.erpec_secrets import secret_store
 
@@ -20,13 +21,6 @@ MAX_AMOUNT_CENTS = 10000000  # Techo de seguridad anti fat-finger (USD 100 000),
 
 class ConfigurationError(ValidationError):
     pass
-
-
-def cents(value):
-    result = Decimal(str(value)) * 100
-    if not result.is_finite() or result != result.to_integral_value() or result < 0:
-        raise ValidationError('Usa importes no negativos con un máximo de dos decimales.')
-    return int(result)
 
 
 class Provider(models.Model):
@@ -365,7 +359,15 @@ class Payment(models.Model):
             except ConfigurationError as error:
                 payment._update({'state': 'draft', 'last_error': str(error)})
                 _logger.warning('Credenciales rechazadas code=PAYPHONE_CREDENTIALS status=401 correlationId=%s userId=%s', payment.reference, self.env.uid)
-            except (ValidationError, AccessError) as error:
+            except UserError as error:
                 payment._update({'last_error': str(error)})
                 _logger.warning('Pago requiere revisión code=PAYPHONE_REVIEW status=409 correlationId=%s userId=%s', payment.reference, self.env.uid)
+            except (pg_errors.SerializationFailure, pg_errors.DeadlockDetected):
+                raise
+            except Exception as error:
+                # Un cobro defectuoso no detiene la cola; el detalle interno no se muestra.
+                payment._update({'last_error': 'Error interno al procesar. Busca la referencia %s en el registro del servidor antes de repetir.'
+                                               % payment.reference})
+                _logger.error('Pago detenido code=PAYPHONE_QUEUE statusCode=500 correlationId=%s userId=%s exceptionType=%s',
+                              payment.reference, self.env.uid, type(error).__name__)
             self.env.cr.commit()

@@ -25,6 +25,19 @@ function changedFiles() {
       && !EXCLUDED_SUFFIXES.some(suffix => file.toLowerCase().endsWith(suffix)));
 }
 
+// El sello usa los bytes en disco y `verify-governance --git` los de Git: un texto con CRLF que Git
+// guarda como LF sellaría una huella que la integración continua rechaza. Con NUL se trata como binario.
+function assertStableLineEndings(files) {
+  for (const file of files) {
+    const absolute = path.join(root, file);
+    if (EXCLUDED_FILES.has(file) || !fs.existsSync(absolute)) continue;
+    const bytes = fs.readFileSync(absolute);
+    if (!bytes.includes('\r\n') || bytes.includes(0)) continue;
+    const attribute = cp.execFileSync('git', ['check-attr', 'text', '--', file], {cwd: root, encoding: 'utf8'});
+    if (!attribute.trim().endsWith(': unset')) throw Error('Entregable con finales de línea CRLF; conviértelo a LF antes de sellar: ' + file);
+  }
+}
+
 function main() {
   const [label, changesPath] = process.argv.slice(2);
   if (!label || !/^[A-Z0-9-]+$/.test(label) || !changesPath) {
@@ -34,6 +47,7 @@ function main() {
   if (!Array.isArray(changes.checks) || !changes.checks.length) throw Error('El sellado exige al menos una validación realizada en "checks".');
   const raw = fs.readFileSync(path.join(root, '.vscode/AuditLock.json'));
   const previous = JSON.parse(raw);
+  assertStableLineEndings([...previous.filesModified, ...changedFiles()]);
   const updatedAt = new Date().toISOString();
   const stamp = updatedAt.replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
   const snapshot = 'docs/evidencias/AuditLock.before-' + label + '-' + stamp + '.json';

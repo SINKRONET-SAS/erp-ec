@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 from lxml import etree
 
-from .engine import access_key, money, append_info_adicional
+from .engine import PAYMENT_CODES, access_key, money, append_info_adicional
 
 DOC_TYPE = '03'
 
@@ -26,7 +26,7 @@ def generate(data):
         raise ValueError('El RUC del proveedor debe tener 13 dígitos.')
     if data['provider_type']=='05' and not re.fullmatch(r'[0-9]{10}',data['provider_vat']):
         raise ValueError('La cédula del proveedor debe tener 10 dígitos.')
-    if data['payment'] not in ('01','15','16','17','18','19','20','21'):
+    if data['payment'] not in PAYMENT_CODES:
         raise ValueError('Selecciona una forma de pago válida del catálogo SRI.')
     for field in ('issuer_name','issuer_address','provider_name'):
         if not data.get(field):raise ValueError('Completa razón social y dirección del emisor y razón social del proveedor.')

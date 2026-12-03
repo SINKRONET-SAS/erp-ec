@@ -5,6 +5,9 @@ from pathlib import Path
 import re
 from lxml import etree
 
+# Formas de pago SRI que admiten los motores propios.
+PAYMENT_CODES=('01','15','16','17','18','19','20','21')
+
 
 def money(value):
     number=Decimal(str(value))
@@ -53,7 +56,7 @@ def generate(data):
     key=access_key(data['date'],data['issuer_vat'],data['number'],data['numeric'],ambiente=data.get('ambiente','1'))
     if data['buyer_type'] not in ('04','05') or not re.fullmatch(r'[0-9]{13}' if data['buyer_type']=='04' else r'[0-9]{10}',data['buyer_vat'] or ''):
         raise ValueError('Este incremento requiere comprador identificado con RUC o cédula.')
-    if data['payment'] not in ('01','15','16','17','18','19','20','21'):
+    if data['payment'] not in PAYMENT_CODES:
         raise ValueError('Selecciona una forma de pago válida del catálogo SRI.')
     for field in ('issuer_name','issuer_address','buyer_name','buyer_address'):
         if not data.get(field):raise ValueError('Completa razón social y direcciones de emisor y comprador.')

@@ -3,8 +3,9 @@ import logging
 import uuid
 from datetime import timedelta
 
+from psycopg2 import errors as pg_errors
 from odoo import api, fields, models
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.addons.erpec_suite.models.commercial import administrator
 
 from . import contract
@@ -292,7 +293,15 @@ class Payment(models.Model):
             except ConfigurationError as error:
                 payment._update({'state': 'draft' if preparing else payment.state, 'last_error': str(error)})
                 _logger.warning('Credenciales o configuración DEUNA rechazadas code=DEUNA_CREDENTIALS status=401 correlationId=%s userId=%s', payment.reference, self.env.uid)
-            except (ValidationError, AccessError) as error:
+            except UserError as error:
                 payment._update({'last_error': str(error)})
                 _logger.warning('Pago requiere revisión code=DEUNA_REVIEW status=409 correlationId=%s userId=%s', payment.reference, self.env.uid)
+            except (pg_errors.SerializationFailure, pg_errors.DeadlockDetected):
+                raise
+            except Exception as error:
+                # Un cobro defectuoso no detiene la cola; el detalle interno no se muestra.
+                payment._update({'last_error': 'Error interno al procesar. Busca la referencia %s en el registro del servidor antes de repetir.'
+                                               % payment.reference})
+                _logger.error('Pago detenido code=DEUNA_QUEUE statusCode=500 correlationId=%s userId=%s exceptionType=%s',
+                              payment.reference, self.env.uid, type(error).__name__)
             self.env.cr.commit()

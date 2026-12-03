@@ -6,6 +6,8 @@
 - Autoridades: contabilidad y cobranza las registra el ERP; una sola autoridad fiscal por comprobante (`erp` o `external`); factura en cola no es factura autorizada.
 - Límites: `sinkroniq-mobile` y `nuevo_nomina` en solo lectura; sin credenciales reales, producción ni cobros; sin instalar en instancias vivas; DEUNA sigue solo en Sandbox y con bloqueos externos.
 - Aviso: el repositorio `SINKRONET-SAS/erp-ec` es público aunque se declaraba privado; la visibilidad la decide el titular.
+- Estado vigente: fases 00 a 06 ejecutadas. Suite integrada 894 pruebas, 0 fallos, 0 errores, 3 omisiones; H1 a H6 y H11 a H14 corregidos o implementados; H7 documentado, H8 limite vigente, H10 pendiente externo. Evidencia `docs/evidencias/DCI26/`. Siguiente: autorizacion para instalar en instancias vivas (con respaldo), validacion externa de DEUNA y conexion de las aplicaciones de origen en sus repositorios.
+- Gobierno: sellar solo con archivos de texto en LF; `scripts/seal-auditlock.cjs` lo exige.
 
 ---
 

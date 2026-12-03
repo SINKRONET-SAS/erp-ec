@@ -8,7 +8,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 from odoo.addons.erpec_suite.models.commercial import administrator
 
-from .contract import CheckoutError, GATEWAY_RE, PROFILES
+from .contract import BASE_PATH, CheckoutError, GATEWAY_RE, PROFILES
 
 KEY_PREFIX = 'skc_'
 CODE_RE = re.compile(r'[a-z0-9][a-z0-9-]{1,29}')
@@ -101,7 +101,7 @@ class Application(models.Model):
     def _compute_endpoint_url(self):
         base = self.env['ir.config_parameter'].sudo().get_param('web.base.url', '').rstrip('/')
         for record in self:
-            record.endpoint_url = base + '/erpec/integrations/v1/checkouts'
+            record.endpoint_url = base + BASE_PATH + '/checkouts'
 
     @api.constrains('code')
     def _check_code(self):

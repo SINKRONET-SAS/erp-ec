@@ -2,7 +2,7 @@
 from unittest.mock import patch
 
 from odoo import fields
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import new_test_user, tagged
 
 from odoo.addons.erpec_deuna.models.provider import ConfigurationError, Provider
@@ -60,6 +60,31 @@ class TestInvoiceCharge(DeunaCase):
         self.assertEqual(self.collections(), payment.collection_id)
         self.assertIn(payment.reference, payment.collection_id.memo)
         self.assertEqual(self.invoice.ec_deuna_stage, 'applied')
+
+    def test_a_failing_collection_does_not_stop_the_queue(self):
+        first = self.charge()
+        broken = self.invoice
+        self.invoice = posted_invoice(self.env)
+        second = self.charge()
+        responses = iter([REQUEST_RESPONSE, dict(REQUEST_RESPONSE, transactionId='TX-FAC-2')])
+        self.run_cron(error=lambda *args, **kwargs: next(responses))
+        self.approve(first)
+        self.approve(second, transactionId='TX-FAC-2')
+        original = type(broken)._ec_register_collection
+        for failure, expected in ((UserError('Periodo contable cerrado'), 'Periodo contable cerrado'),
+                                  (RuntimeError('detalle interno'), 'Error interno')):
+            def register(move, *args, failure=failure):
+                if move == broken:
+                    raise failure
+                return original(move, *args)
+            with patch.object(type(broken), '_ec_register_collection', register):
+                self.run_cron()
+            self.assertEqual((first.state, first.reconciled), ('approved', False))
+            self.assertIn(expected, first.last_error)
+            self.assertNotIn('detalle interno', first.last_error)
+        self.assertTrue(second.reconciled)
+        self.run_cron()
+        self.assertTrue(first.reconciled)
 
     def test_mismatching_confirmation_registers_nothing(self):
         payment = self.charge()

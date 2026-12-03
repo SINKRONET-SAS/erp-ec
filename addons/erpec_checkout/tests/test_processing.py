@@ -1,6 +1,8 @@
 """Venta, factura y cobranza de un checkout, con autoridad fiscal externa."""
-from datetime import timedelta
+from datetime import date, timedelta
 from unittest.mock import patch
+
+from freezegun import freeze_time
 
 from odoo import Command, SUPERUSER_ID, fields
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -115,6 +117,15 @@ class TestProcessing(CheckoutCase):
         self.assert_blocked(external('P-2', invoice__items__0__unitPrice=100.001), 'decimales en precio')
         self.assert_blocked(external('P-3', invoice__issueDate=str(fields.Date.today() + timedelta(days=3))), 'posterior a hoy')
         self.assert_blocked(body('P-4'), 'envía externalDocument')
+
+    def test_an_origin_that_dates_in_utc_is_registered_with_the_day_in_ecuador(self):
+        # 02:00 UTC del día 4 son las 21:00 del día 3 en Ecuador.
+        with freeze_time('2026-12-04 02:00:00'):
+            order = self.process(external(invoice__issueDate='2026-12-04', collection__paidAt='2026-12-04T02:00:00Z'))
+        self.assertEqual(order.state, 'completed', order.message)
+        self.assertEqual((order.issue_date, order.paid_on, order.move_id.invoice_date), (date(2026, 12, 3),) * 3)
+        with freeze_time('2026-12-04 02:00:00'):
+            self.assert_blocked(external('PEDIDO-0002', key='2' * 49, invoice__issueDate='2026-12-05'), 'posterior a hoy')
 
     def test_the_same_external_document_is_not_sold_twice(self):
         self.assertEqual(self.process().state, 'completed')

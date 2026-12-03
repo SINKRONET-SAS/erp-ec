@@ -8,13 +8,12 @@ import logging
 import re
 import uuid
 
-from psycopg2 import errors as pg_errors
 from odoo import http
 from odoo.exceptions import AccessError
 from odoo.http import request
 
 from ..models.contract import CONTRACT_VERSION, MAX_BODY_BYTES, MAX_ITEMS, REFERENCE_RE, CheckoutError
-from ..models.processing import BASE_PATH, NATIVE_PAYMENT_CODES
+from ..models.processing import BASE_PATH, CONCURRENCY_ERRORS, NATIVE_PAYMENT_CODES
 
 _logger = logging.getLogger(__name__)
 CORRELATION_RE = re.compile(r'[A-Za-z0-9._-]{8,64}')
@@ -44,7 +43,7 @@ def handle(operation):
         return operation(app, correlation)
     except CheckoutError as error:
         return failure(error.status, error.code, str(error), correlation)
-    except (pg_errors.SerializationFailure, pg_errors.DeadlockDetected, pg_errors.LockNotAvailable):
+    except CONCURRENCY_ERRORS:
         # Odoo repite la petición completa.
         raise
     except AccessError as error:

@@ -13,16 +13,18 @@ from odoo import Command, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.addons.erpec_base.money import cents
 from odoo.addons.erpec_entitlements.models import denied
+from odoo.addons.erpec_fiscal_native.engine import PAYMENT_CODES as NATIVE_PAYMENT_CODES
+from .contract import BASE_PATH
 
 _logger = logging.getLogger(__name__)
 
-BASE_PATH = '/erpec/integrations/v1'
 TIMEZONE = 'America/Guayaquil'
+# Conflictos de concurrencia: no son un motivo de bloqueo; Odoo repite la petición completa.
+CONCURRENCY_ERRORS = (pg_errors.SerializationFailure, pg_errors.DeadlockDetected, pg_errors.LockNotAvailable)
 IDENTIFICATION_XMLID = {'04': 'l10n_ec.ec_ruc', '05': 'l10n_ec.ec_dni', '06': 'l10n_ec.ec_passport'}
 # Alcance del motor de emisión propio: ampliarlo exige ampliar el contrato fiscal, no suponer valores.
 NATIVE_BUYERS = ('04', '05')
 NATIVE_RATES = {0: 'zero_vat', 15: 'vat15'}
-NATIVE_PAYMENT_CODES = ('01', '15', '16', '17', '18', '19', '20', '21')
 FISCAL_STATES = [('received', 'Registrada, sin emisión solicitada'), ('blocked', 'Requiere revisión'),
                  ('invoice_requested', 'Emisión en curso'), ('invoice_authorized', 'Autorizada'),
                  ('invoice_rejected', 'No autorizada')]
@@ -103,7 +105,7 @@ class Order(models.Model):
             try:
                 with self.env.cr.savepoint():
                     order._book()
-            except (pg_errors.SerializationFailure, pg_errors.DeadlockDetected):
+            except CONCURRENCY_ERRORS:
                 raise
             except (UserError, ValidationError, AccessError) as error:
                 order._block(str(error))
@@ -149,8 +151,8 @@ class Order(models.Model):
         if not gateway:
             raise ValidationError('La pasarela «%s» no está registrada en la aplicación. Regístrala con su diario de cobranza.' % self.gateway)
         today = fields.Date.context_today(self)
-        issue_date = data['issue_date'] or today
-        paid_on = data['collection']['paid_on'] or issue_date
+        issue_date = self._day_in_ecuador(data['issue_date'], today) or today
+        paid_on = self._day_in_ecuador(data['collection']['paid_on'], today) or issue_date
         if issue_date > today or paid_on > today:
             raise ValidationError('La fecha de la factura o del cobro es posterior a hoy.')
         if authority == 'erp':
@@ -172,6 +174,11 @@ class Order(models.Model):
                       'message': 'Venta y cobro registrados.'})
         _logger.info('Checkout registrado code=CHECKOUT_COMPLETED status=200 correlationId=%s userId=%s app=%s',
                      self.correlation_id, self.env.uid, app.code)
+
+    @api.model
+    def _day_in_ecuador(self, value, today):
+        """Algunos orígenes fechan en UTC: entre las 19:00 y las 24:00 de Ecuador eso ya es el día siguiente."""
+        return today if value and value > today and value == fields.Date.today() else value
 
     def _check_native_scope(self, data):
         if denied(self.env['erpec.fiscal.emission'], 'create'):
@@ -327,7 +334,7 @@ class Order(models.Model):
         try:
             with self.env.cr.savepoint():
                 self._emit()
-        except (pg_errors.SerializationFailure, pg_errors.DeadlockDetected):
+        except CONCURRENCY_ERRORS:
             raise
         except (UserError, ValidationError, AccessError) as error:
             self._update({'message': 'Venta y cobro registrados. La emisión no se solicitó: %s Corrige y usa Emitir.' % error})

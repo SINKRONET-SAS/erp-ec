@@ -14,6 +14,7 @@ from odoo.exceptions import ValidationError
 from odoo.addons.erpec_base.money import cents
 
 CONTRACT_VERSION = '1.0'
+BASE_PATH = '/erpec/integrations/v1'
 PROFILES = [('checkout', 'Cobros externos (bloque collection obligatorio)'),
             ('snf26r1', 'Compatibilidad SKNOMINA y Facturador (cobro tomado de metadata)')]
 # La referencia forma parte de la ruta de consulta: no admite barras.

@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 from lxml import etree
 
-from .engine import access_key, money, append_info_adicional
+from .engine import PAYMENT_CODES, access_key, money, append_info_adicional
 
 DOC_TYPE = '05'
 
@@ -23,7 +23,7 @@ def generate(data):
         raise ValueError('Indica el código del tipo de comprobante que se modifica.')
     if not re.fullmatch(r'[0-9]{3}-[0-9]{3}-[0-9]{9}',data.get('modified_number') or ''):
         raise ValueError('Indica establecimiento-punto-secuencial (3-3-9) del documento que se modifica.')
-    if data.get('payment') and data['payment'] not in ('01','15','16','17','18','19','20','21'):
+    if data.get('payment') and data['payment'] not in PAYMENT_CODES:
         raise ValueError('Selecciona una forma de pago válida del catálogo SRI.')
     for field in ('issuer_name','issuer_address','buyer_name','buyer_address'):
         if not data.get(field):raise ValueError('Completa razón social y direcciones de emisor y comprador.')

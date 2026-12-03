@@ -87,6 +87,7 @@ Reglas:
 - `externalReference`: 1 a 64 caracteres, letras, números y `. _ : -`.
 - `identificationType`: `04` RUC, `05` cédula, `06` pasaporte. El cliente se busca por identificación dentro de la empresa; sus datos no se sobrescriben (solo se completan dirección, correo y teléfono vacíos).
 - `discount` es un importe **por unidad**. Si no equivale a un porcentaje exacto, se aplica al precio y se anota en la descripción.
+- `invoice.issueDate` y `collection.paidAt` no pueden ser futuras (hora de Ecuador). Si coinciden con el día UTC en curso y en Ecuador aún es el anterior, se usa el día de Ecuador.
 - `payments`: una sola forma de pago SRI por factura; su suma debe coincidir con `collection.amount`.
 - `code` de un ítem usa el producto de servicio con esa referencia interna; si no hay uno solo, el producto por defecto.
 - Con autoridad ERP: comprador con RUC o cédula, IVA 0 % o 15 %, forma de pago `01` o `15` a `21` y empresa en régimen general. Lo demás queda detenido con el motivo.

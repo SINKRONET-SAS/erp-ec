@@ -3,7 +3,7 @@ from datetime import timedelta
 from unittest.mock import patch
 import requests
 from odoo import fields
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase, new_test_user
 from odoo.addons.erpec_payphone.models.payphone import MAX_AMOUNT_CENTS, Provider, cents
 
@@ -49,6 +49,22 @@ class TestPayphone(TransactionCase):
         self.assertTrue(payment.reconciled)
         self.assertTrue(self.contract.activated_at)
         self.assertEqual(self.env['erpec.provision'].search_count([('subscription_id', '=', self.contract.id)]), 1)
+
+    def test_a_failing_reconciliation_is_recorded_without_breaking_the_queue(self):
+        payment = self.prepared()
+        with patch.object(Provider, '_request', return_value=self.confirmation()):
+            payment._receive_return('123')
+        subscription = type(self.env['erpec.subscription'])
+        for failure, expected in ((UserError('Contrato en revisión'), 'Contrato en revisión'),
+                                  (RuntimeError('detalle interno'), 'Error interno')):
+            with patch.object(subscription, '_settle_confirmed_payment', side_effect=failure),                     patch.object(self.env.cr, 'commit', return_value=None):
+                self.env['erpec.payphone.payment']._cron_process()
+            self.assertEqual((payment.state, payment.reconciled), ('approved', False))
+            self.assertIn(expected, payment.last_error)
+            self.assertNotIn('detalle interno', payment.last_error)
+        with patch.object(self.env.cr, 'commit', return_value=None):
+            self.env['erpec.payphone.payment']._cron_process()
+        self.assertTrue(payment.reconciled)
 
     def test_browser_and_rpc_cannot_approve(self):
         with self.assertRaises(ValidationError):

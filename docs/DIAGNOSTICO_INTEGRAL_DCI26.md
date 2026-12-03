@@ -58,6 +58,18 @@ Sin mojibake propio. Las coincidencias del barrido son legítimas: un literal de
 
 Hallado al ejecutar DCI26-04, no por la revisión inicial. Odoo arma la línea facturada desde una orden de venta como «nombre del producto, salto de línea, descripción»; el esquema del SRI no admite saltos de línea ni más de 300 caracteres en `descripcion`, así que la emisión nativa respondía «XML incompatible con el esquema SRI». Las pruebas existentes usaban líneas escritas a mano de una sola línea. Corrección: el comprobante recibe la descripción en una línea y recortada a 300 caracteres; el asiento conserva el texto completo.
 
+### H12 · Un cobro defectuoso detiene las colas de pago (robustez, alta)
+
+Hallado en la revisión final (DCI26-06). Las colas de DEUNA y PayPhone solo capturaban errores de validación y de acceso. Un `UserError` de Odoo (por ejemplo, un periodo contable cerrado al registrar la cobranza de una factura) o un error inesperado abortaba la tarea, y como el lote va por antigüedad, los cobros posteriores quedaban sin procesar en cada ejecución. Corrección: el error queda en el cobro afectado y la cola continúa; los conflictos de concurrencia de PostgreSQL se siguen propagando para reintentar.
+
+### H13 · Fecha en UTC de los orígenes (error, media)
+
+Hallado en la revisión final (DCI26-06) al releer el cliente de SKNOMINA: `invoice.issueDate` se calcula en UTC, así que entre las 19:00 y las 24:00 de Ecuador es el día siguiente. La regla «la fecha no puede ser futura» lo habría detenido cada noche. Corrección: una fecha igual al día UTC en curso y posterior al día de Ecuador se registra con el día de Ecuador.
+
+### H14 · Sello con finales de línea distintos a los de Git (gobierno, media)
+
+Hallado en la revisión final (DCI26-06). `addons/erpec_fiscal_connector/tests/test_connector.py` quedó con CRLF en disco tras la edición de DCI26-01; Git guarda LF, pero el sello calculó la huella sobre el disco. La verificación local pasaba y `verify-governance --git`, que corre en la integración continua, fallaba. Corrección: archivo normalizado a LF y `scripts/seal-auditlock.cjs` rechaza sellar un texto con CRLF.
+
 ### H10 · Pendientes externos y de operación
 
 DEUNA: Sandbox respondió 401 en `payment/info`, el webhook no está registrado y la producción no está confirmada. Las instancias vivas ejecutan el código del árbol de trabajo, pero un módulo nuevo solo existe donde se instale, con autorización y respaldo.
@@ -81,3 +93,13 @@ Consecuencia: una entrada del ERP con la **misma forma** permite que un origen c
 Ejecutada el 03-12-2026 sobre `8adf18e`, antes de modificar código, en base, rol y filestore temporales: **831 pruebas, 0 fallos, 0 errores y 3 omisiones** (las tres de tesorería exigen la demo sembrada y se ejecutan sobre una copia de ella por otra vía). Los mensajes `ERROR` de PostgreSQL por clave duplicada del registro corresponden a pruebas que verifican restricciones de unicidad. Resumen: [evidencias/DCI26/linea-base.json](evidencias/DCI26/linea-base.json).
 
 Conclusión: no se detectaron regresiones en lo cubierto por pruebas; H1, H2 y H3 no estaban cubiertos.
+
+## Verificación final
+
+Ejecutada el 03-12-2026 al cerrar DCI26-06:
+
+- Suite integrada: **894 pruebas, 0 fallos, 0 errores y 3 omisiones** (las mismas tres de la línea base), en base temporal.
+- Texto: sin BOM ni mojibake propio; las coincidencias del barrido son las legítimas de H9.
+- Secretos: en el árbol solo valores sintéticos de pruebas; sin coincidencias de claves o tokens en el historial.
+- Esquema: sin desfase en `fundador`, `demo`, `a`, `b` ni en el respaldo del fundador; se mantiene la columna ausente en el respaldo de la demo fuera de servicio. La configuración `shared` sirve varias bases sin `db_name` fijo y el script no puede revisarla.
+- Repositorios fuente: `sinkroniq-mobile` y `nuevo_nomina` solo se leyeron.

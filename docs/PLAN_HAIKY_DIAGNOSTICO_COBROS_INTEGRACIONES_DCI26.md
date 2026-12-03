@@ -1,7 +1,7 @@
 # Plan Haiky DCI26 — Diagnóstico integral, cobros DEUNA e integraciones de checkout externo
 
 Fecha: 2026-12-03.
-Estado: `en ejecución` (el cierre de cada fase se registra en `.vscode/AuditLock.json`, bloque `diagnosticIntegrationsDCI26`).
+Estado: `implementado y verificado localmente; validación externa pendiente` (el cierre de cada fase está en `.vscode/AuditLock.json`, bloque `diagnosticIntegrationsDCI26`).
 Código: `DCI26`. Prompts: `.github/prompts/ERPEC26-DCI26-00.md` a `-06.md`. Complementa al plan ERPEC26; no cierra ni reabre ninguna de sus fases.
 
 ## Origen y autorización
@@ -26,13 +26,16 @@ Resultado completo, método y evidencia: [DIAGNOSTICO_INTEGRAL_DCI26.md](DIAGNOS
 | H8 | Límite | Informativa | La emisión nativa solo admite comprador con RUC o cédula, IVA 0 %/15 %/exento/no objeto y régimen general | DCI26-03 (se bloquea con mensaje, no se improvisa) |
 | H9 | Integridad | Sin defecto | No hay mojibake propio en los archivos versionados | — |
 | H11 | Error | Alta | Una línea facturada desde Ventas (producto y descripción en dos líneas) o de más de 300 caracteres hace fallar el XML nativo y no se puede emitir | DCI26-04 |
+| H12 | Robustez | Alta | Un error no previsto al aplicar un cobro detiene las colas de DEUNA y PayPhone; los cobros siguientes no se procesan | DCI26-06 |
+| H13 | Error | Media | SKNOMINA fecha el comprobante en UTC: entre las 19:00 y las 24:00 de Ecuador envía el día siguiente y el checkout quedaría detenido | DCI26-06 |
+| H14 | Gobierno | Media | Un entregable quedó con finales de línea CRLF en disco: el sello guardó una huella que la verificación `--git` de la integración continua habría rechazado | DCI26-06 |
 | H10 | Externo | Bloqueado | DEUNA: Sandbox respondió 401, webhook sin registrar y producción sin confirmar; las instancias vivas requieren actualización autorizada | — |
 
 ## Decisiones de arquitectura
 
 1. **La autoridad contable y de cobranza del ERP EC es el ERP EC** (RULES §11). Un checkout externo no escribe asientos: entrega un hecho de venta y cobro, y el ERP lo registra con sus reglas.
 2. **Una sola autoridad fiscal por comprobante.** Cada aplicación de origen declara `authority`: `erp` (el ERP emite ante el SRI) o `external` (el origen ya emitió: el ERP registra venta, asiento y cobro con la referencia del comprobante ajeno y **bloquea** su propia emisión y el envío al Facturador).
-3. **Módulo propio `erpec_checkout`** para la entrada externa, apagado por defecto y por aplicación. Compatible con el contrato `1.0` que ya consumen SKNOMINA y el Facturador (mismos encabezados, cuerpo y respuesta), con su propia ruta `/erpec/integrations/v1/`. Lo específico de un producto es un perfil que se activa expresamente (`snf26r1-compat`), no una deducción implícita.
+3. **Módulo propio `erpec_checkout`** para la entrada externa, apagado por defecto y por aplicación. Compatible con el contrato `1.0` que ya consumen SKNOMINA y el Facturador (mismos encabezados, cuerpo y respuesta), con su propia ruta `/erpec/integrations/v1/`. Lo específico de un producto es un perfil que se activa expresamente (`snf26r1`), no una deducción implícita.
 4. **Vínculos explícitos** (RULES §12): la aplicación y su empresa se identifican por la clave de la aplicación, nunca por el correo o el RUC recibidos. El cliente se busca por tipo y número de identificación **dentro de esa empresa**; los datos existentes no se sobrescriben.
 5. **Idempotencia persistente** (RULES §12): referencia externa y clave de idempotencia únicas por aplicación, huella del contenido, y unicidad de la transacción de pasarela. La misma solicitud devuelve el mismo registro; la misma referencia con otro contenido devuelve 409. La huella excluye la fecha de emisión (los orígenes la recalculan en cada reintento). Única excepción: una solicitud `blocked`, que no produjo efectos, puede corregirse reenviándola con la misma referencia, pasarela, transacción e importe.
 6. **Importes sin ajuste silencioso.** El total calculado por el ERP debe coincidir al centavo con lo cobrado; si no coincide, la orden queda `blocked` con el motivo y sin venta ni asiento a medias.
@@ -89,4 +92,18 @@ Cada fase requiere el AuditLock anterior firmado y deja evidencia verificable. C
 
 ## Resultado de ejecución
 
-Se completa al cerrar cada fase; evidencias en `docs/evidencias/DCI26/`.
+Ejecutado el 03-12-2026; evidencias por fase en `docs/evidencias/DCI26/`.
+
+| Fase | Resultado |
+|---|---|
+| DCI26-00 | Diagnóstico, plan, prompts y gobierno; línea base de 831 pruebas sin fallos |
+| DCI26-01 | H1, H2 y H3 corregidos con pruebas que reproducen cada defecto |
+| DCI26-02 | `erpec_deuna_invoice`, registrador único de cobranza y retorno con enlace (H4, H5) |
+| DCI26-03 | `erpec_checkout`: aplicaciones, claves, cuotas, bandeja e idempotencia (H6) |
+| DCI26-04 | Cliente, venta, factura, cobranza y autoridad fiscal; H11 corregido |
+| DCI26-05 | API 1.0, pantallas, guía de integración y aceptación |
+| DCI26-06 | Revisión final: H12, H13 y H14 corregidos y duplicaciones unificadas (formas de pago SRI, conversión a centavos, errores de concurrencia y ruta base) |
+
+Compuertas finales: suite integrada **894 pruebas, 0 fallos, 0 errores y 3 omisiones** (las tres de tesorería, que exigen la demo sembrada); versiones coherentes en 31 módulos; validaciones locales de gobierno, UTF-8 sin BOM y `git diff --check`. El resultado de la integración continua se registra al publicar.
+
+Nada de esto acredita funcionamiento contra DEUNA, PayPhone o el SRI reales, ni está instalado o actualizado en las instancias vivas.
