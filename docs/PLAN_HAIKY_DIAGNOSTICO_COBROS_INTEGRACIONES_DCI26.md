@@ -25,6 +25,7 @@ Resultado completo, método y evidencia: [DIAGNOSTICO_INTEGRAL_DCI26.md](DIAGNOS
 | H7 | Gobierno y seguridad | Alta | El repositorio es público y la documentación lo declara privado | DCI26-00 (se documenta; la visibilidad la decide el titular) |
 | H8 | Límite | Informativa | La emisión nativa solo admite comprador con RUC o cédula, IVA 0 %/15 %/exento/no objeto y régimen general | DCI26-03 (se bloquea con mensaje, no se improvisa) |
 | H9 | Integridad | Sin defecto | No hay mojibake propio en los archivos versionados | — |
+| H11 | Error | Alta | Una línea facturada desde Ventas (producto y descripción en dos líneas) o de más de 300 caracteres hace fallar el XML nativo y no se puede emitir | DCI26-04 |
 | H10 | Externo | Bloqueado | DEUNA: Sandbox respondió 401, webhook sin registrar y producción sin confirmar; las instancias vivas requieren actualización autorizada | — |
 
 ## Decisiones de arquitectura

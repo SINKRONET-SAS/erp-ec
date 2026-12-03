@@ -4,6 +4,8 @@ Provider._request)."""
 import base64
 from unittest.mock import patch
 
+from lxml import etree
+
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import TransactionCase, tagged, new_test_user
 
@@ -64,6 +66,16 @@ class EmissionCase(TransactionCase):
         result2 = self.move.action_native_emit()
         self.assertEqual(result2['res_id'], emission.id)
         self.assertEqual(self.env['erpec.fiscal.emission'].search_count([('move_id', '=', self.move.id)]), 1)
+
+    def test_multiline_descriptions_are_emitted_as_one_line(self):
+        """Ventas arma la línea como «producto, salto de línea, descripción»; el esquema del SRI no admite saltos de línea."""
+        self.move.button_draft()
+        self.move.invoice_line_ids.name = 'Producto de ensayo\nDetalle en segunda línea ' + 'x' * 320
+        self.move.action_post()
+        emission = self.env['erpec.fiscal.emission'].browse(self.move.action_native_emit()['res_id'])
+        description = etree.fromstring(base64.b64decode(emission.xml_unsigned)).findtext('detalles/detalle/descripcion')
+        self.assertTrue(description.startswith('Producto de ensayo Detalle en segunda línea'), description)
+        self.assertEqual(len(description), 300)
 
     def test_full_flow_to_authorized(self):
         emission = self.env['erpec.fiscal.emission'].browse(self.move.action_native_emit()['res_id'])

@@ -72,7 +72,7 @@ class Move(models.Model):
             if (len(tax) != 1 or tax.amount_type != 'percent' or tax.price_include or tax.include_base_amount
                     or not ((tax.tax_group_id.l10n_ec_type, tax.amount) in [('zero_vat', 0), ('vat15', 15)] or (allow_special_vat and special and tax.amount == 0))):
                 raise ValidationError('Revisar IVA: se admite una tarifa 0 o 15 por línea (y no objeto/exento solo en facturas), sin impuestos incluidos ni compuestos.')
-            items.append({'code': line.product_id.default_code or str(line.id), 'description': line.name,
+            items.append({'code': line.product_id.default_code or str(line.id), 'description': line._ec_fiscal_description(),
                           'quantity': line.quantity, 'unit': line.price_unit, 'discount': line.discount,
                           'rate': special if (allow_special_vat and special) else tax.amount, 'subtotal': line.price_subtotal,
                           'tax': line.price_total - line.price_subtotal})

@@ -12,8 +12,8 @@
   "version": "18.0.1.2.0"
  },
  "erpec_checkout": {
-  "schema": "2c906a4db907e98b3cea7f06836407eb4affbebc44677158e00b3af794668cc3",
-  "version": "18.0.1.0.0"
+  "schema": "e5c2638b14d11a53cc714f8e6ecf2a815d745ca5e99a04049dd994d54de415b9",
+  "version": "18.0.1.1.0"
  },
  "erpec_data_protection": {
   "schema": "c239235e00088536967c2d333d4b537fa4505c8a3b9ecf1afc85aca240cb600e",
@@ -41,7 +41,7 @@
  },
  "erpec_fiscal_connector": {
   "schema": "6f2754dc3a2ea12caad663178335fd066dfe7f70e7d9012c8f332dfda787f64a",
-  "version": "18.0.1.1.2"
+  "version": "18.0.1.1.3"
  },
  "erpec_fiscal_documents": {
   "schema": "f1608633d9402c5d74adae01985987d70beb03ae83ca829033062dcc9b2640ef",
@@ -53,7 +53,7 @@
  },
  "erpec_fiscal_native": {
   "schema": "18febb3a6a29f9b6d0193d24c7551ba6b0178fa32f322bbe1f3845750965573c",
-  "version": "18.0.1.4.2"
+  "version": "18.0.1.4.3"
  },
  "erpec_fiscal_sri": {
   "schema": "69e0e7487e082537027fadb72e2e666fcd8f5ac2196630c558e42f935d7d9dfc",

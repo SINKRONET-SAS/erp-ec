@@ -1,0 +1,38 @@
+{
+  "plan": "DCI26",
+  "phase": "DCI26-04",
+  "date": "2026-12-03",
+  "redBeforeFix": {
+    "defect": "H11",
+    "observed": "XML incompatible con el esquema SRI en el elemento descripcion al emitir una factura creada desde una orden de venta"
+  },
+  "afterChange": {
+    "command": "scripts/verify-deuna.py",
+    "modules": [
+      "erpec_checkout",
+      "erpec_fiscal_sri",
+      "erpec_fiscal_native",
+      "erpec_fiscal_connector"
+    ],
+    "testsReported": 231,
+    "testsPerModule": {
+      "erpec_checkout": "40",
+      "erpec_fiscal_connector": "22",
+      "erpec_fiscal_native": "99",
+      "erpec_fiscal_sri": "134"
+    },
+    "failed": 1,
+    "failure": "FiscalConcurrencyCase exige la base desechable del ejecutor integrado; se ejecuta en la suite completa de DCI26-06",
+    "database": "temporal, eliminada"
+  },
+  "delivered": [
+    "erpec_checkout: cliente por identificación, orden de venta o factura directa, total exacto, contabilización y cobranza atómicas",
+    "erpec_checkout: autoridad fiscal erp (emisión aparte, estado derivado) o external (sin emisión ni envío al Facturador)",
+    "erpec_fiscal_connector y erpec_fiscal_native: descripción del comprobante en una línea de hasta 300 caracteres (H11)"
+  ],
+  "defectsFoundAndFixed": [
+    "El método de registro usaba el nombre _register, reservado por el ORM",
+    "H11"
+  ],
+  "limits": "SRI simulado y certificado sintético; sin rutas HTTP (fase 05); sin instalar en instancias vivas"
+}

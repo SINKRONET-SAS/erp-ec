@@ -54,6 +54,10 @@ El motor propio emite a compradores con RUC o cédula, con dirección, IVA 0 %, 
 
 Sin mojibake propio. Las coincidencias del barrido son legítimas: un literal de un XSD del SRI, el BOM de `at.xsd` que se conserva tal como lo publica la fuente, URL con parámetros, citas de un diagnóstico anterior, una expresión regular y evidencias históricas.
 
+### H11 · Las facturas con descripciones de varias líneas no se emiten (error, alta)
+
+Hallado al ejecutar DCI26-04, no por la revisión inicial. Odoo arma la línea facturada desde una orden de venta como «nombre del producto, salto de línea, descripción»; el esquema del SRI no admite saltos de línea ni más de 300 caracteres en `descripcion`, así que la emisión nativa respondía «XML incompatible con el esquema SRI». Las pruebas existentes usaban líneas escritas a mano de una sola línea. Corrección: el comprobante recibe la descripción en una línea y recortada a 300 caracteres; el asiento conserva el texto completo.
+
 ### H10 · Pendientes externos y de operación
 
 DEUNA: Sandbox respondió 401 en `payment/info`, el webhook no está registrado y la producción no está confirmada. Las instancias vivas ejecutan el código del árbol de trabajo, pero un módulo nuevo solo existe donde se instale, con autorización y respaldo.

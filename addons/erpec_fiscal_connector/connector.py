@@ -320,7 +320,7 @@ class Move(models.Model):
                 raise ValidationError('Este contrato admite un único IVA porcentual explícito, sin precio incluido. Exentos, no objeto, ICE y otros conceptos requieren ampliar el contrato fiscal.')
             if line.quantity <= 0 or line.price_unit < 0 or not 0 <= line.discount <= 100 or line.currency_id.compare_amounts(line.price_subtotal, line.quantity*line.price_unit*(1-line.discount/100)):
                 raise ValidationError('Revisa cantidades, precios y descuentos antes de preparar el comprobante.')
-            items.append({'code':line.product_id.default_code or str(line.id),'description':line.name,'quantity':line.quantity,'unitPrice':line.price_unit,'discount':line.price_unit*line.discount/100,'vatRate':taxes.amount})
+            items.append({'code':line.product_id.default_code or str(line.id),'description':line._ec_fiscal_description(),'quantity':line.quantity,'unitPrice':line.price_unit,'discount':line.price_unit*line.discount/100,'vatRate':taxes.amount})
         if not items or self.amount_total <= 0:
             raise ValidationError('La factura requiere líneas e importe positivo.')
         reference = 'odoo-' + uuid.uuid4().hex
@@ -378,6 +378,12 @@ class Move(models.Model):
 
 class MoveLine(models.Model):
     _inherit = 'account.move.line'
+
+    def _ec_fiscal_description(self):
+        """Descripción para el comprobante: una sola línea de hasta 300 caracteres, como exige el esquema del SRI.
+        Ventas antepone el nombre del producto en otra línea; el asiento conserva el texto completo."""
+        self.ensure_one()
+        return ' '.join((self.name or '').split())[:300]
 
     def write(self, values):
         if set(values) & {'move_id','name','product_id','quantity','price_unit','discount','tax_ids','currency_id','balance','debit','credit','amount_currency','display_type'}:
