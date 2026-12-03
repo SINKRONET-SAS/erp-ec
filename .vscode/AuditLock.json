@@ -4,7 +4,7 @@
   "phaseCompleted": "ERPEC26-03",
   "phaseInProgress": "ERPEC26-04",
   "status": "partial-awaiting-external-validation",
-  "updatedAt": "2026-12-03T16:57:45.460Z",
+  "updatedAt": "2026-12-03T17:10:17.259Z",
   "filesModified": [
     ".dockerignore",
     ".github/CODEX_CONTEXT.md",
@@ -423,6 +423,7 @@
     "docs/evidencias/AuditLock.before-DCI26-04-20261203T155841Z.json",
     "docs/evidencias/AuditLock.before-DCI26-05-20261203T162215Z.json",
     "docs/evidencias/AuditLock.before-DCI26-06-20261203T165745Z.json",
+    "docs/evidencias/AuditLock.before-DCI26-06-R1-20261203T171017Z.json",
     "docs/evidencias/AuditLock.before-DEUEC26-00-20261201T155053Z.json",
     "docs/evidencias/AuditLock.before-DEUEC26-01-20261201T161157Z.json",
     "docs/evidencias/AuditLock.before-DEUEC26-02-20261201T161929Z.json",
@@ -931,7 +932,9 @@
     "DCI26-05: check-module-versions sin desfase tras registrar versiones",
     "DCI26-06: suite integrada completa 894 pruebas, 0 fallos, 0 errores, 3 omisiones (base temporal eliminada)",
     "DCI26-06: test-governance 6/6, test-project-state 6/6, verify-project-state, versiones de 31 módulos, matriz DI25, DI06 11 casos, ejecutor demo 7, runner Linux 3, git diff --check",
-    "DCI26-06: barrido de texto y secretos sin mojibake propio ni secretos reales; H12, H13 y H14 corregidos"
+    "DCI26-06: barrido de texto y secretos sin mojibake propio ni secretos reales; H12, H13 y H14 corregidos",
+    "DCI26-06-R1: CI 47157101955 del SHA 8411887 aprobó gobierno, suite Linux y ambos perfiles; falló solo pip-audit por CVE-2026-141555 en lxml-html-clean 0.4.5",
+    "DCI26-06-R1: pin 0.4.7 en requirements-linux.lock y requirements-windows.txt; validación pendiente de la integración continua de este cambio"
   ],
   "pendingChecks": [
     "OP24: eliminar 6 carpetas .cache/windows/recoveries/*/data con permisos de Windows (takeown/icacls como administrador)",
@@ -971,7 +974,8 @@
     "DCI26: la visibilidad pública del repositorio requiere decisión del titular",
     "DCI26: instalar o actualizar módulos en las instancias vivas requiere autorización y respaldo previo",
     "DCI26: conectar SKNOMINA, SINKRONET Facturador u otros orígenes en sus propios repositorios y validar de extremo a extremo",
-    "DCI26: confirmar la integración continua del SHA publicado y el avance de main"
+    "DCI26: confirmar la integración continua del SHA publicado y el avance de main",
+    "DCI26: actualizar el entorno local .venv a lxml-html-clean 0.4.7 y reiniciar las instancias vivas con autorización"
   ],
   "fileHashes": {
     ".dockerignore": "4c0b680af42a8153b876fff7bd76491ae9b48690cd682bd3bdd6ec57f2ab01e1",
@@ -1322,7 +1326,7 @@
     "addons/erpec_workspace/views.xml": "2b0e2ee08f7d93f28a2585b80088f978bd63a3370833bce84120ec4612ca6a24",
     "addons/erpec_workspace/workspace.py": "b6e91c85dd92d14896264336f3556a231aa16ecb3adc09c888b4481fadb5923d",
     "deployment/linux/Dockerfile": "839a042fc9c79b7185515883493a5b0a550fc54a3ee92c3c41b78fca7b3676f4",
-    "deployment/linux/requirements-linux.lock": "399daec503cacc92f204a9c344e104de903b7929ecec32b61828ef4fbd098d65",
+    "deployment/linux/requirements-linux.lock": "0b34c6b01089d7bd04048bd26e1a53bc017d9ded7dee0be73a1616497e92961a",
     "deployment/linux/run-tests.sh": "06182697a7a8e48df0d4a47a02a23e5de0c717bdf8dd78a6fb8a6272b885ccda",
     "deployment/linux/runtime.py": "7541c536962c8cf224a18858c14200fa040c95a14cb15e22b75152a8980b1532",
     "docs/ACTIVOS_FIJOS_CM28.md": "87acec27280801ceb14ae039b3d3d35080db6753e5c57486506c50f8583e681e",
@@ -1391,6 +1395,7 @@
     "docs/evidencias/AuditLock.before-DCI26-04-20261203T155841Z.json": "188309ef3ba7910c93011b2a79a1124a5f1544689219126ebe3f5362cf78fa95",
     "docs/evidencias/AuditLock.before-DCI26-05-20261203T162215Z.json": "7ea9e068d194d0bf271900e5c642c2fa4250e453404cbccc801e7eee58cbb26d",
     "docs/evidencias/AuditLock.before-DCI26-06-20261203T165745Z.json": "bb2009b22c216f237b8173e4a194d44cf48e79f0592152d151e375a7789483e7",
+    "docs/evidencias/AuditLock.before-DCI26-06-R1-20261203T171017Z.json": "228bfcb8ed2c0f680eb97e7d91e350419f2f359d2360a645085b1b6380f33708",
     "docs/evidencias/AuditLock.before-DEUEC26-00-20261201T155053Z.json": "68f378ac503313a38c1a1c1174fee1a7858f5ceff670e2b9407b9786ad724fb9",
     "docs/evidencias/AuditLock.before-DEUEC26-01-20261201T161157Z.json": "c71acbb9120153230bfdecdea4d79c9be9c07134bbd9b3117801eb353d684cfe",
     "docs/evidencias/AuditLock.before-DEUEC26-02-20261201T161929Z.json": "5be44a8b73c19e2163b96f5323c87c9b99e9be8f804b4d041fbaa7d34dcb62a6",
@@ -1540,7 +1545,7 @@
     "docs/evidencias/DCI26/fase-03.json": "3505ee303f6964a6dec42edabe82236e13fef0ed0472c6aabd3dbb8c44f48f43",
     "docs/evidencias/DCI26/fase-04.json": "2fee896e2b82cf78ad9440e36d298838c238746749bd59ec77a535d028883a14",
     "docs/evidencias/DCI26/fase-05.json": "e5ab3dd7ea529fb2038d1e9a9937e6d678ccd58c6b4124087f2301efdffc8654",
-    "docs/evidencias/DCI26/fase-06.json": "0e60fa6c8077d23fb6a68493c1b6b7e530819901ba793735c132b60f2bfaddb7",
+    "docs/evidencias/DCI26/fase-06.json": "a5608b81e2855ad764122d38ca68afcd315a7dceb7cb41c0fbb01c6d9424f0a2",
     "docs/evidencias/DCI26/linea-base.json": "3c3bafc70fec5f4cea5a4ef06f4b7292e33eb600f36bf397ada99773983bb90b",
     "docs/evidencias/DEUEC26/DEUEC26-01.json": "464934a7662bed2ae3a2ab0c86be52d6165b4c56dc1bbc6d90abf5cff1c2379c",
     "docs/evidencias/DEUEC26/DEUEC26-02.json": "02ac60f375fece3b57f45d40a88c8a59063482241ed90c0c472d3e18a7454ad6",
@@ -1633,7 +1638,7 @@
     "docs/evidencias/UX04/update-fundador.json": "6b857b6fb2a13f2919f2a5320e94430335ce99646057a9b58fe55578aa3e2e9b",
     "docs/evidencias/UX04/validacion.json": "de6cd2757322de0823ebbafd7243289bbb5d48470d8e8c450419e8e1573c39e8",
     "docs/evidencias/module-schema-fingerprints.json": "279bfeb3607554ffc1e9de76483b31bd62126513391172ce8690a7f07498214e",
-    "requirements-windows.txt": "eb022a895898072219c0d1b3934c1b4e05b413ca6dba72180323d4d9a0b54c15",
+    "requirements-windows.txt": "418f9e225c920e7b0f00359c96a2e6bfc53a8e3aa85a24f167188669aea701b1",
     "scripts/align-demo-di26.py": "061097ece26685293a96485e8c9eb646e07ddd126ca1bc933e1e180ed4a1ca11",
     "scripts/backup-restore-drill.py": "a1153d470b67eee09dd983fdabcffedb02eeefdb570a5ea5dfa94365064cfb6c",
     "scripts/check-module-versions.py": "b16335f223ac5180f660395e6675a57cfaa0060d0bbebf485d646834f9f5a939",
@@ -1680,9 +1685,9 @@
     "scripts/verify-project-state.cjs": "4671c3dbe483e52241dd83e840c6e0ed2901891d46ea61b9043f877af1027c73",
     "scripts/verify-rdep-dimm.py": "cfac718f167e7a1ba68d703dfbb71d288e346798bad388948e2a05535fd8724e"
   },
-  "previousAuditLockSnapshot": "docs/evidencias/AuditLock.before-DCI26-06-20261203T165745Z.json",
-  "previousAuditLockHash": "bb2009b22c216f237b8173e4a194d44cf48e79f0592152d151e375a7789483e7",
-  "signature": "db88b9f1ac0c0d3a8606894d0fc24c328c6b97bd19eba5287b328d1a684ecfcd",
+  "previousAuditLockSnapshot": "docs/evidencias/AuditLock.before-DCI26-06-R1-20261203T171017Z.json",
+  "previousAuditLockHash": "228bfcb8ed2c0f680eb97e7d91e350419f2f359d2360a645085b1b6380f33708",
+  "signature": "d204c4cc08381383539eda395b5bdf544cc3628f2260284085ff5058140e2422",
   "taxProcess": {
     "phaseCompleted": "TX08",
     "status": "conciliacion-tarifas-instalada-verificada",

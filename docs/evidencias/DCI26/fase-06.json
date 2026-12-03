@@ -36,5 +36,20 @@
     "nuevo_nomina",
     "sinkroniq-mobile"
   ],
-  "limits": "sin llamadas a DEUNA, PayPhone ni SRI; sin instalar ni actualizar instancias vivas; aplicaciones de origen sin conectar"
+  "limits": "sin llamadas a DEUNA, PayPhone ni SRI; sin instalar ni actualizar instancias vivas; aplicaciones de origen sin conectar",
+  "ci": [
+    {
+      "run": 47157101955,
+      "commit": "8411887",
+      "result": "failure",
+      "passed": [
+        "gobierno",
+        "suite integrada Linux",
+        "perfil customer",
+        "perfil controller"
+      ],
+      "failed": "auditoría de dependencias: CVE-2026-141555 en lxml-html-clean 0.4.5, corregido en 0.4.7",
+      "action": "pin 0.4.7 en requirements-linux.lock y requirements-windows.txt; se verifica en la integración continua; el entorno local .venv no se actualizó"
+    }
+  ]
 }
