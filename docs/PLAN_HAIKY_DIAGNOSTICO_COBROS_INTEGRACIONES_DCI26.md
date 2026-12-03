@@ -106,6 +106,8 @@ Ejecutado el 03-12-2026; evidencias por fase en `docs/evidencias/DCI26/`.
 
 Compuertas finales: suite integrada **894 pruebas, 0 fallos, 0 errores y 3 omisiones** (las tres de tesorería, que exigen la demo sembrada); versiones coherentes en 31 módulos; validaciones locales de gobierno, UTF-8 sin BOM y `git diff --check`.
 
-Publicación: la primera ejecución de la integración continua falló solo en la auditoría de dependencias (CVE-2026-141555 en `lxml-html-clean` 0.4.5; se fijó 0.4.7). La ejecución 47159504913 sobre `c918261` aprobó sus cinco trabajos y `main` avanzó por avance rápido desde `43f2ca0`. El entorno local `.venv` conserva la versión 0.4.5 hasta que se autorice actualizarlo.
+Publicación: la primera ejecución de la integración continua falló solo en la auditoría de dependencias (CVE-2026-141555 en `lxml-html-clean` 0.4.5; se fijó 0.4.7). La ejecución 47159504913 sobre `c918261` aprobó sus cinco trabajos y `main` avanzó por avance rápido desde `43f2ca0`. El entorno local `.venv` se actualizó después a 0.4.7.
 
-Nada de esto acredita funcionamiento contra DEUNA, PayPhone o el SRI reales, ni está instalado o actualizado en las instancias vivas.
+Instalación autorizada (DCI26-S1, 03-12-2026): `erpec_checkout` y `erpec_deuna_invoice` quedaron instalados en `fundador`, sin aplicaciones ni DEUNA activados, con ensayo previo, respaldo y contabilidad sin cambios. `demo`, `a` y `b` no recibieron módulos ni actualización.
+
+Nada de esto acredita funcionamiento contra DEUNA, PayPhone o el SRI reales.

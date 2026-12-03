@@ -1,4 +1,6 @@
-"""Instala erpec_deuna y erpec_selfservice_deuna en el fundador (DEUEC26-S1): ensayo aislado y aplicación con respaldo.
+"""Instala en el fundador los módulos nuevos de un plan: ensayo aislado y aplicación con respaldo.
+
+Planes: DEUEC26 (canal DEUNA, predeterminado) y DCI26 (cobros externos y DEUNA para facturas).
 
 --rehearse  Respalda la base del fundador, la restaura en una base temporal, instala y actualiza allí, compara los
             asientos contables antes y después, elimina la copia y registra la evidencia. No toca el fundador.
@@ -7,9 +9,9 @@
             nuevos, comprueba el desfase de esquema, lo reinicia y verifica por RPC y HTTP.
 
 Uso (desde la raíz):
-    .venv/Scripts/python.exe scripts/install-deuna.py --rehearse
-    .venv/Scripts/python.exe scripts/install-deuna.py --apply
-Reversión: restaurar el respaldo indicado en el informe con scripts/restore-cm28-instance.py (ver docs/DEUNA_LOCAL.md).
+    .venv/Scripts/python.exe scripts/install-deuna.py --plan DCI26 --rehearse
+    .venv/Scripts/python.exe scripts/install-deuna.py --plan DCI26 --apply
+Reversión: scripts/restore-cm28-instance.py --report <informe de --apply>; sin --apply solo valida el respaldo.
 """
 import argparse
 import configparser
@@ -22,6 +24,7 @@ import socket
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 import uuid
 import xmlrpc.client
@@ -37,11 +40,23 @@ PYTHON = ROOT / '.venv' / 'Scripts' / 'python.exe'
 ODOO = ROOT / '.cache' / 'odoo-community' / 'odoo-bin'
 PG = Path('C:/Program Files/PostgreSQL/17/bin')
 INSTANCE = 'fundador'
-NEW_MODULES = ['erpec_deuna', 'erpec_selfservice_deuna']
-EVIDENCE = ROOT / 'docs' / 'evidencias' / 'DEUEC26'
-BASELINE_COMMIT = '2b5387a'  # Código previo a DEUEC26, para la reversión de código.
 COUNT_TABLES = ('account_move', 'account_move_line', 'account_account', 'res_partner', 'ir_attachment')
-MENUS = ('Configurar DEUNA', 'Pagos DEUNA')
+# `baseline`: código previo al plan, que se guarda en el respaldo para poder revertir también el código.
+PLANS = {
+    'DEUEC26': {'modules': ['erpec_deuna', 'erpec_selfservice_deuna'], 'baseline': '2b5387a', 'slug': 'deuna',
+                'menus': ('Configurar DEUNA', 'Pagos DEUNA'), 'reason': 'Instalación DEUNA con respaldo'},
+    'DCI26': {'modules': ['erpec_checkout', 'erpec_deuna_invoice'], 'baseline': '8adf18e', 'slug': 'dci26',
+              'menus': ('Aplicaciones integradas', 'Checkouts externos'), 'reason': 'Instalación de cobros externos con respaldo'},
+}
+PLAN = 'DEUEC26'
+
+
+def plan():
+    return PLANS[PLAN]
+
+
+def evidence_dir():
+    return ROOT / 'docs' / 'evidencias' / PLAN
 
 
 def load(name, filename):
@@ -89,7 +104,7 @@ def snapshot(database, password):
             data[table] = cursor.fetchone()[0]
         cursor.execute('SELECT coalesce(sum(amount_total_signed),0)::text, coalesce(sum(id),0) FROM account_move')
         data['account_move_total'], data['account_move_id_sum'] = cursor.fetchone()
-        cursor.execute("SELECT name, state FROM ir_module_module WHERE name = ANY(%s) ORDER BY name", [NEW_MODULES])
+        cursor.execute("SELECT name, state FROM ir_module_module WHERE name = ANY(%s) ORDER BY name", [plan()['modules']])
         data['new_modules'] = {name: state for name, state in cursor.fetchall()}
         cursor.execute("SELECT name FROM ir_module_module WHERE state='installed' AND name LIKE 'erpec\\_%%' ORDER BY name")
         data['installed_erpec'] = [row[0] for row in cursor.fetchall()]
@@ -107,9 +122,9 @@ def free_port():
 def rehearse():
     opts, password = options(), postgres_password()
     stamp = time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())
-    work = STATE / 'backups' / ('deuna-rehearsal-' + stamp)
+    work = STATE / 'backups' / (plan()['slug'] + '-rehearsal-' + stamp)
     work.mkdir(parents=True, exist_ok=False)
-    database = 'erpec_deuna_rehearsal_' + uuid.uuid4().hex[:8]
+    database = 'erpec_%s_rehearsal_%s' % (plan()['slug'], uuid.uuid4().hex[:8])
     env = {**os.environ, 'PGPASSWORD': password, 'PYTHONUTF8': '1'}
     before = snapshot(opts['db_name'], password)
     dump = work / 'fundador.dump'
@@ -119,9 +134,9 @@ def rehearse():
     admin.autocommit = True
     cursor = admin.cursor()
     cursor.execute(sql.SQL('CREATE DATABASE {} OWNER {} TEMPLATE template0').format(sql.Identifier(database), sql.Identifier(opts['db_user'])))
-    report = {'phase': 'DEUEC26-S1', 'mode': 'rehearsal', 'database': database, 'dropped': False, 'passed': False,
+    report = {'phase': PLAN + '-S1', 'mode': 'rehearsal', 'database': database, 'dropped': False, 'passed': False,
               'scope': 'Copia aislada del fundador; no se modifica el fundador ni se envían operaciones externas',
-              'newModules': NEW_MODULES, 'moduleHashes': module_hashes(), 'before': before}
+              'newModules': plan()['modules'], 'moduleHashes': module_hashes(), 'before': before}
     try:
         subprocess.run([str(PG / 'pg_restore.exe'), '-h', '127.0.0.1', '-p', '55487', '-U', 'postgres', '--no-owner', '--no-privileges',
                         '--role', opts['db_user'], '-d', database, str(dump)], env=env, check=True)
@@ -131,7 +146,7 @@ def rehearse():
             shutil.copytree(source_store, work / 'data' / 'filestore' / database)
         log = work / 'upgrade.log'
         command = [str(PYTHON), str(ODOO), '-c', str(STATE / INSTANCE / 'odoo.conf'), '-d', database, '--db-filter', '^' + database + '$',
-                   '--data-dir', str(work / 'data'), '-u', ','.join(before['installed_erpec']), '-i', ','.join(NEW_MODULES),
+                   '--data-dir', str(work / 'data'), '-u', ','.join(before['installed_erpec']), '-i', ','.join(plan()['modules']),
                    '--stop-after-init', '--no-http', '--max-cron-threads=0', '--http-port', str(free_port()), '--logfile', str(log)]
         result = subprocess.run(command, env=env)
         text = log.read_text(encoding='utf-8', errors='replace') if log.exists() else ''
@@ -142,30 +157,33 @@ def rehearse():
         connection = connect(database, password)
         try:
             cur = connection.cursor()
-            cur.execute("SELECT count(*) FROM ir_ui_menu WHERE name->>'es_EC' = ANY(%s) OR name->>'en_US' = ANY(%s)", [list(MENUS), list(MENUS)])
-            menus_ok = cur.fetchone()[0] >= len(MENUS)
+            menus = list(plan()['menus'])
+            cur.execute("SELECT count(DISTINCT coalesce(name->>'es_EC', name->>'en_US')) FROM ir_ui_menu "
+                        "WHERE name->>'es_EC' = ANY(%s) OR name->>'en_US' = ANY(%s)", [menus, menus])
+            menus_ok = cur.fetchone()[0] == len(menus)
         finally:
             connection.close()
         report.update(after=after, exitCode=result.returncode, logLines=len(text.splitlines()), problemLines=problems[:10],
                       accountingUnchanged=same, menusPresent=menus_ok,
-                      newModulesInstalled=all(after['new_modules'].get(name) == 'installed' for name in NEW_MODULES),
+                      newModulesInstalled=all(after['new_modules'].get(name) == 'installed' for name in plan()['modules']),
                       logSha256=hashlib.sha256(log.read_bytes()).hexdigest() if log.exists() else None)
         report['passed'] = bool(result.returncode == 0 and not problems and same and menus_ok and report['newModulesInstalled'])
     finally:
         cursor.execute(sql.SQL('DROP DATABASE IF EXISTS {} WITH (FORCE)').format(sql.Identifier(database)))
         report['dropped'] = True
         admin.close()
-        write_json(EVIDENCE / 'instalacion-fundador-ensayo.json', report)
+        evidence_dir().mkdir(parents=True, exist_ok=True)
+        write_json(evidence_dir() / 'instalacion-fundador-ensayo.json', report)
     print(json.dumps({k: v for k, v in report.items() if k not in ('moduleHashes', 'before', 'after')}, ensure_ascii=False, indent=1))
     return 0 if report['passed'] else 1
 
 
 def prepare_baseline():
-    target = ROOT / '.cache' / 'deuna-baseline'
+    target = ROOT / '.cache' / (plan()['slug'] + '-baseline')
     if (target / 'addons').is_dir():
         return target / 'addons'
     target.mkdir(parents=True, exist_ok=True)
-    archive = subprocess.run(['git', 'archive', BASELINE_COMMIT, 'addons'], cwd=str(ROOT), capture_output=True, check=True)
+    archive = subprocess.run(['git', 'archive', plan()['baseline'], 'addons'], cwd=str(ROOT), capture_output=True, check=True)
     subprocess.run(['tar', '-x', '-C', str(target)], input=archive.stdout, check=True)
     return target / 'addons'
 
@@ -189,17 +207,30 @@ def rpc_verify(port):
     def call(model, method, args, kw=None):
         return proxy.execute_kw(database, uid, password, model, method, args, kw or {})
 
-    modules = {m['name']: m['state'] for m in call('ir.module.module', 'search_read', [[('name', 'in', NEW_MODULES)]], {'fields': ['name', 'state']})}
-    menus = call('ir.ui.menu', 'search_read', [[('name', 'in', list(MENUS))]], {'fields': ['name']})
-    providers = call('erpec.deuna.provider', 'search_count', [[]])
-    enabled = call('erpec.deuna.provider', 'search_count', [[('enabled', '=', True)]])
-    gateways = call('erpec.selfservice.request', 'fields_get', [['gateway']], {'attributes': ['selection']})['gateway']['selection']
-    return {'newModules': modules, 'menus': sorted(m['name'] for m in menus), 'deunaConfigurations': providers,
-            'deunaEnabled': enabled, 'gatewayOptions': gateways}
+    names = plan()['modules']
+    modules = {m['name']: m['state'] for m in call('ir.module.module', 'search_read', [[('name', 'in', names)]], {'fields': ['name', 'state']})}
+    menus = call('ir.ui.menu', 'search_read', [[('name', 'in', list(plan()['menus']))]], {'fields': ['name']})
+    data = {'newModules': modules, 'menus': sorted({m['name'] for m in menus}),
+            'deunaConfigurations': call('erpec.deuna.provider', 'search_count', [[]]),
+            'deunaEnabled': call('erpec.deuna.provider', 'search_count', [[('enabled', '=', True)]])}
+    # Nada nuevo queda cobrando ni recibiendo por el solo hecho de instalarse.
+    passed = (set(modules.values()) == {'installed'} and len(modules) == len(names)
+              and data['menus'] == sorted(plan()['menus']) and data['deunaEnabled'] == 0)
+    if PLAN == 'DEUEC26':
+        data['gatewayOptions'] = call('erpec.selfservice.request', 'fields_get', [['gateway']], {'attributes': ['selection']})['gateway']['selection']
+    else:
+        data['checkoutApplications'] = call('erpec.checkout.app', 'search_count', [[]])
+        try:
+            with urllib.request.urlopen(url + '/erpec/integrations/v1/capabilities', timeout=30) as response:
+                data['capabilitiesWithoutKey'] = {'status': response.status}
+        except urllib.error.HTTPError as error:
+            data['capabilitiesWithoutKey'] = {'status': error.code, 'code': json.loads(error.read().decode('utf-8')).get('code')}
+        passed = passed and data['checkoutApplications'] == 0 and data['capabilitiesWithoutKey']['status'] == 401
+    return data, passed
 
 
 def apply():
-    evidence = EVIDENCE / 'instalacion-fundador-ensayo.json'
+    evidence = evidence_dir() / 'instalacion-fundador-ensayo.json'
     if not evidence.is_file():
         raise RuntimeError('Falta el ensayo aislado. Ejecuta primero --rehearse.')
     rehearsal = json.loads(evidence.read_text(encoding='utf-8'))
@@ -210,7 +241,7 @@ def apply():
     baseline = prepare_baseline()
     before = snapshot(opts['db_name'], password)
     maintenance = STATE / INSTANCE / 'maintenance.json'
-    maintenance.write_text(json.dumps({'phase': 'DEUEC26', 'reason': 'Instalación DEUNA con respaldo'}), encoding='utf-8')
+    maintenance.write_text(json.dumps({'phase': PLAN, 'reason': plan()['reason']}), encoding='utf-8')
     supervisor_path = (ROOT / 'scripts/supervisor-windows.py').resolve()
     for process in psutil.process_iter(['cmdline']):
         if any(str(arg).replace('\\', '/').lower() == supervisor_path.as_posix().lower() for arg in (process.info['cmdline'] or [])):
@@ -219,7 +250,7 @@ def apply():
     try:
         supervisor.stop(INSTANCE)
         stamp = time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())
-        result = updater.update(INSTANCE, False, password, stamp, install_modules=NEW_MODULES, baseline=baseline)
+        result = updater.update(INSTANCE, False, password, stamp, install_modules=plan()['modules'], baseline=baseline)
         if result['desfase'] != 'sin desfase':
             raise RuntimeError('Quedó desfase de esquema: ' + str(result['desfase']))
         maintenance.unlink()
@@ -232,26 +263,28 @@ def apply():
                          cwd=ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     after = snapshot(opts['db_name'], password)
     unchanged = all(before[key] == after[key] for key in (*COUNT_TABLES[:3], 'account_move_total', 'account_move_id_sum'))
-    verification = rpc_verify(supervisor.INSTANCES[INSTANCE])
+    verification, verified = rpc_verify(supervisor.INSTANCES[INSTANCE])
     with urllib.request.urlopen('http://127.0.0.1:%d/autoservicio' % supervisor.INSTANCES[INSTANCE], timeout=30) as response:
         autoservicio = response.status
-    report = {'phase': 'DEUEC26-S1', 'mode': 'apply', 'instance': INSTANCE, 'update': result, 'accountingUnchanged': unchanged,
+    report = {'phase': PLAN + '-S1', 'mode': 'apply', 'instance': INSTANCE, 'respaldo': result['respaldo'], 'update': result, 'accountingUnchanged': unchanged,
               'before': {k: before[k] for k in (*COUNT_TABLES, 'account_move_total')}, 'after': {k: after[k] for k in (*COUNT_TABLES, 'account_move_total')},
               'verification': verification, 'autoservicioHttp': autoservicio,
-              'passed': bool(unchanged and set(verification['newModules'].values()) == {'installed'} and len(verification['menus']) == len(MENUS)
-                             and verification['deunaEnabled'] == 0 and autoservicio == 200),
-              'rollback': 'scripts/restore-cm28-instance.py con el respaldo indicado en update.respaldo; claves y respaldos fuera de Git'}
-    write_json(EVIDENCE / 'instalacion-fundador.json', report)
+              'passed': bool(unchanged and verified and autoservicio == 200),
+              'rollback': 'scripts/restore-cm28-instance.py --report <este informe> (con --apply para ejecutar); claves y respaldos fuera de Git'}
+    write_json(evidence_dir() / 'instalacion-fundador.json', report)
     print(json.dumps(report, ensure_ascii=False, indent=1))
     return 0 if report['passed'] else 1
 
 
 def main():
+    global PLAN
     parser = argparse.ArgumentParser()
+    parser.add_argument('--plan', choices=sorted(PLANS), default=PLAN)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument('--rehearse', action='store_true')
     group.add_argument('--apply', action='store_true')
     args = parser.parse_args()
+    PLAN = args.plan
     return rehearse() if args.rehearse else apply()
 
 

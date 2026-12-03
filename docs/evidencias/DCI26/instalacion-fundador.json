@@ -1,0 +1,88 @@
+{
+  "phase": "DCI26-S1",
+  "mode": "apply",
+  "instance": "fundador",
+  "respaldo": ".cache/windows/backups/update-fundador-20261203T203354Z",
+  "update": {
+    "instancia": "fundador",
+    "modulos": [
+      "erpec_assets",
+      "erpec_base",
+      "erpec_data_protection",
+      "erpec_deuna",
+      "erpec_entitlements",
+      "erpec_fiscal_ats",
+      "erpec_fiscal_connector",
+      "erpec_fiscal_documents",
+      "erpec_fiscal_guide_sri",
+      "erpec_fiscal_native",
+      "erpec_fiscal_sri",
+      "erpec_fiscal_withholding_sri",
+      "erpec_imports",
+      "erpec_manufacturing",
+      "erpec_operations",
+      "erpec_payphone",
+      "erpec_payroll",
+      "erpec_provision",
+      "erpec_secrets",
+      "erpec_selfservice",
+      "erpec_selfservice_deuna",
+      "erpec_suite",
+      "erpec_treasury",
+      "erpec_website_entry",
+      "erpec_withholding_accounting",
+      "erpec_workspace"
+    ],
+    "respaldo": ".cache/windows/backups/update-fundador-20261203T203354Z",
+    "copiaSincronizada": false,
+    "desfase": "sin desfase"
+  },
+  "accountingUnchanged": true,
+  "before": {
+    "account_move": 4,
+    "account_move_line": 12,
+    "account_account": 505,
+    "res_partner": 9,
+    "ir_attachment": 743,
+    "account_move_total": "23.00"
+  },
+  "after": {
+    "account_move": 4,
+    "account_move_line": 12,
+    "account_account": 505,
+    "res_partner": 9,
+    "ir_attachment": 743,
+    "account_move_total": "23.00"
+  },
+  "verification": {
+    "newModules": {
+      "erpec_checkout": "installed",
+      "erpec_deuna_invoice": "installed"
+    },
+    "menus": [
+      "Aplicaciones integradas",
+      "Checkouts externos"
+    ],
+    "deunaConfigurations": 0,
+    "deunaEnabled": 0,
+    "checkoutApplications": 0,
+    "capabilitiesWithoutKey": {
+      "status": 401,
+      "code": "API_KEY_INVALID"
+    }
+  },
+  "autoservicioHttp": 200,
+  "passed": true,
+  "rollback": "scripts/restore-cm28-instance.py --report <este informe> (con --apply para ejecutar); claves y respaldos fuera de Git",
+  "dependency": {
+    "package": "lxml_html_clean",
+    "from": "0.4.5",
+    "to": "0.4.7",
+    "scope": "entorno local .venv; demo, a y b lo cargan al reiniciarse"
+  },
+  "afterApply": {
+    "instances": "fundador, demo, a y b responden 200",
+    "logSinceRestart": "sin errores",
+    "supervisor": "devuelto a la tarea programada ERPEC Supervisor"
+  }
+}

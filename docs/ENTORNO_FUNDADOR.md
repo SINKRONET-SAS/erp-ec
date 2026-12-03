@@ -19,3 +19,8 @@ Instancia dedicada `erpec_fundador` (`.cache/windows/fundador`, http://127.0.0.1
 
 ## Certificado de firma cargado y verificado (19-09-2026)
 El titular cargó el certificado de persona jurídica de SINKRONET S.A.S. (RUC 1793235327001 en el certificado, representante legal Betty Rosmery Guamán Correa, entidad ANF Ecuador, vigente hasta 2029-03-10). Tras cifrarlo en reposo quedó **verificado, con CA reconocida y prueba de firma exitosa**. El punto pendiente 3 queda resuelto; ver `docs/CIFRADO_CERTIFICADOS.md`.
+
+## Cobros externos y DEUNA para facturas instalados (03-12-2026)
+Con autorización del titular y ensayo previo sobre una copia: se instalaron `erpec_checkout` y `erpec_deuna_invoice` y se actualizaron los módulos `erpec_*` ya presentes. Contabilidad sin cambios y sin desfase de esquema. Respaldo: `.cache/windows/backups/update-fundador-20261203T203354Z`. Evidencia y reversión: `docs/evidencias/DCI26/instalacion-fundador.json`.
+
+Instalar no activa nada: no hay aplicaciones integradas ni configuración DEUNA. Siguiente acción: crear la aplicación en ERP EC > Aplicaciones integradas, completar sus pendientes, generar la clave y encenderla (ver `docs/INTEGRACION_CHECKOUT_EXTERNO.md`).

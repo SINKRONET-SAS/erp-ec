@@ -103,3 +103,4 @@ Ejecutada el 03-12-2026 al cerrar DCI26-06:
 - Secretos: en el árbol solo valores sintéticos de pruebas; sin coincidencias de claves o tokens en el historial.
 - Esquema: sin desfase en `fundador`, `demo`, `a`, `b` ni en el respaldo del fundador; se mantiene la columna ausente en el respaldo de la demo fuera de servicio. La configuración `shared` sirve varias bases sin `db_name` fijo y el script no puede revisarla.
 - Repositorios fuente: `sinkroniq-mobile` y `nuevo_nomina` solo se leyeron.
+- Posterior (DCI26-S1): con autorización, `.venv` pasó a `lxml_html_clean` 0.4.7 y `fundador` recibió los dos módulos nuevos ([evidencia](evidencias/DCI26/instalacion-fundador.json)).
