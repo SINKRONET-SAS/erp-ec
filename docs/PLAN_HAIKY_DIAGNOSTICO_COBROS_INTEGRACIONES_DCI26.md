@@ -36,7 +36,7 @@ Resultado completo, método y evidencia: [DIAGNOSTICO_INTEGRAL_DCI26.md](DIAGNOS
 5. **Idempotencia persistente** (RULES §12): referencia externa y clave de idempotencia únicas por aplicación, huella del contenido, y unicidad de la transacción de pasarela. La misma solicitud devuelve el mismo registro; la misma referencia con otro contenido devuelve 409.
 6. **Importes sin ajuste silencioso.** El total calculado por el ERP debe coincidir al centavo con lo cobrado; si no coincide, la orden queda `blocked` con el motivo y sin venta ni asiento a medias.
 7. **Estados sin paralelismo** (RULES §4): el estado fiscal que se informa se **deriva** de la emisión o del trabajo fiscal; la bandeja solo guarda el avance comercial (`received`, `blocked`, `completed`). Una factura en cola no es una factura autorizada.
-8. **Cobranza con cuenta en tránsito.** Cada pasarela se asocia a un diario cuyo método de cobro tenga cuenta de pagos pendientes: el cobro de la pasarela no es todavía un depósito bancario.
+8. **Cobranza con cuenta en tránsito.** El cobro se asienta contra la cuenta de pagos pendientes (la del método de cobro del diario o la predeterminada de la empresa) y se rechaza un método que apunte directo a la cuenta bancaria: el cobro de la pasarela no es todavía un depósito.
 9. **DEUNA sobre facturas en módulo aparte `erpec_deuna_invoice`**, que hereda el pago DEUNA existente. Así `erpec_deuna` solo cambia en métodos (sin columnas nuevas en las instancias que ya lo tienen instalado) y el canal conserva una sola implementación de cliente, estados y webhook.
 10. **Un solo registrador de cobranza** (`account.move._ec_register_collection` en `erpec_base`) usado por DEUNA y por el checkout externo.
 

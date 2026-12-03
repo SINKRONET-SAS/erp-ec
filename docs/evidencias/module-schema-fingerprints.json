@@ -9,15 +9,19 @@
  },
  "erpec_base": {
   "schema": "f12368d2ea249e7f235a7f819970c9dc48455a43205fb5abdcb1d8164dd61d26",
-  "version": "18.0.1.0.2"
+  "version": "18.0.1.1.0"
  },
  "erpec_data_protection": {
   "schema": "c239235e00088536967c2d333d4b537fa4505c8a3b9ecf1afc85aca240cb600e",
   "version": "18.0.1.0.2"
  },
  "erpec_deuna": {
-  "schema": "5bb200ae17ec05a05e47b243087ed20dfb18ce912ca929682aaa5beb9800d1dd",
-  "version": "18.0.1.2.1"
+  "schema": "e47874da0a767c01dd4ad6b8303f932746c33fbedac0882ee10d06d295d79256",
+  "version": "18.0.1.3.0"
+ },
+ "erpec_deuna_invoice": {
+  "schema": "337915811bb6a8165abb51b9c21a7b7bb51d2c6d8b8f52155828a18a166faba7",
+  "version": "18.0.1.0.0"
  },
  "erpec_entitlements": {
   "schema": "00511a73586dc796b68c9107c01a1f71b48a44c07ffe59bb92ce3a6bc688eeaa",
@@ -93,7 +97,7 @@
  },
  "erpec_selfservice_deuna": {
   "schema": "470ab24678705763c33992b6b4cf5ab3fd315b05c1da4f719f9e07ef1f11c22e",
-  "version": "18.0.1.0.0"
+  "version": "18.0.1.0.1"
  },
  "erpec_suite": {
   "schema": "8cb751735edb99ee83a02c052d22a1540f5338b4898c5864c2d407f48c229575",

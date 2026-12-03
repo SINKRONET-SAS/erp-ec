@@ -95,6 +95,10 @@ class TestBridge(TransactionCase):
                 self.signup(gateway=gateway)
         self.assertEqual(before, self.counts())
 
+    def test_return_page_leads_back_to_the_customer_service_page(self):
+        request = self.signup(gateway='deuna')
+        self.assertEqual(request.deuna_payment_id._return_link(), ('/mi-servicio', 'Volver a mi servicio'))
+
     def test_request_state_follows_the_deuna_payment_without_manual_invalidation(self):
         request = self.signup(gateway='deuna')
         payment = request.deuna_payment_id

@@ -17,8 +17,12 @@ MAX_BODY = 16384
 KEY_RE = re.compile(r'[0-9a-f]{32}')
 
 
-def page(title, message, status=200, link=None, link_label='Continuar en DEUNA'):
-    action = ('<p><a href="%s" rel="noopener">%s</a></p>' % (escape(link), escape(link_label))) if link else ''
+def anchor(link, label):
+    return '<p><a href="%s" rel="noopener">%s</a></p>' % (escape(link), escape(label))
+
+
+def page(title, message, status=200, link=None, link_label='Continuar en DEUNA', back=None):
+    action = (anchor(link, link_label) if link else '') + (anchor(*back) if back else '')
     body = ('<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             '<title>SK ERP · DEUNA</title><style>body{font:18px system-ui;background:#f3f6fa;color:#182738;padding:8vh 6vw}'
             'main{max-width:650px;margin:auto;background:white;padding:36px;border-radius:16px}a{color:#065bc4}</style>'
@@ -58,12 +62,14 @@ class DeunaController(http.Controller):
         payment = find_payment(reference)
         if not payment or payment.state in ('draft', 'queued'):
             return page('Pago no identificado', 'Revisa la referencia del pago en SK ERP.', 404)
+        back = payment._return_link()
         if payment.state == 'approved':
-            return page('Pago confirmado', 'DEUNA confirmó el importe y la transacción. La conciliación del contrato se procesará en SK ERP.')
+            return page('Pago confirmado', 'DEUNA confirmó el importe y la transacción. La conciliación se procesará en SK ERP.', back=back)
         if payment.state == 'review':
-            return page('Revisión necesaria', 'No se pudo verificar esta transacción automáticamente. Revisa el pago en SK ERP; no lo repitas.', 409)
+            return page('Revisión necesaria', 'No se pudo verificar o aplicar esta transacción automáticamente. Revisa el pago en SK ERP; '
+                        'no lo repitas.', 409, back=back)
         return page('Verificando tu pago', 'Todavía no recibimos la confirmación de DEUNA. Si ya pagaste, espera unos instantes y no repitas el pago.',
-                    202, link='/payment/deuna/return/' + payment.reference, link_label='Actualizar estado')
+                    202, link='/payment/deuna/return/' + payment.reference, link_label='Actualizar estado', back=back)
 
     @http.route('/payment/deuna/webhook/<string:key>', type='http', auth='public', methods=['POST'], csrf=False, sitemap=False)
     def webhook(self, key, **kwargs):

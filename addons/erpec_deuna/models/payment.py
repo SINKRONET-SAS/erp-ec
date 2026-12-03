@@ -20,7 +20,7 @@ class Payment(models.Model):
     _description = 'Pago y conciliación DEUNA'
     _rec_name = 'reference'
     _order = 'id desc'
-    company_id = fields.Many2one('res.company', related='subscription_id.company_id', store=True, readonly=True, string='Organización')
+    company_id = fields.Many2one('res.company', compute='_compute_company_id', store=True, readonly=True, string='Organización')
     subscription_id = fields.Many2one('erpec.subscription', required=True, ondelete='restrict', string='Contrato')
     provider_id = fields.Many2one('erpec.deuna.provider', required=True, ondelete='restrict', string='Configuración DEUNA')
     reference = fields.Char('Referencia interna', readonly=True, copy=False, index=True)
@@ -46,6 +46,11 @@ class Payment(models.Model):
         ('transaction_unique', 'unique(provider_id,transaction_id)', 'Esta transacción de DEUNA ya está registrada.'),
     ]
 
+    @api.depends('subscription_id.company_id')
+    def _compute_company_id(self):
+        for record in self:
+            record.company_id = record.subscription_id.company_id
+
     @api.depends('amount_without_tax', 'amount_with_tax', 'tax')
     def _compute_amount(self):
         for record in self:
@@ -68,28 +73,34 @@ class Payment(models.Model):
         self.ensure_one()
         return sum(contract.cents(value) for value in (self.amount_without_tax, self.amount_with_tax, self.tax))
 
+    def _check_operator(self):
+        """Quién puede operar el cobro. Los módulos con otros orígenes la amplían con su propia autorización."""
+        administrator(self.env)
+
+    @api.model
+    def _creation_values(self, values):
+        """Valida el origen de un cobro nuevo y devuelve sus valores. Los módulos de otros orígenes la extienden."""
+        self._check_operator()
+        if set(values) - {'subscription_id', 'provider_id', 'amount_without_tax', 'amount_with_tax', 'tax'}:
+            raise AccessError('No se permite fijar el estado o los identificadores de un pago.')
+        subscription = self.env['erpec.subscription'].browse(values.get('subscription_id')).exists()
+        provider = self.env['erpec.deuna.provider'].browse(values.get('provider_id')).exists()
+        if not subscription or not provider:
+            raise ValidationError('Selecciona contrato y configuración DEUNA.')
+        subscription.check_access('read')
+        provider.check_access('read')
+        if (subscription.billing_owner != 'deuna_test' or subscription.activated_at
+                or provider.company_id != subscription.company_id):
+            raise ValidationError('Usa un contrato borrador DEUNA y configuración de la misma organización.')
+        return dict(values, company_id=subscription.company_id.id)
+
     @api.model_create_multi
     def create(self, values_list):
-        administrator(self.env)
-        allowed = {'subscription_id', 'provider_id', 'amount_without_tax', 'amount_with_tax', 'tax'}
-        for values in values_list:
-            if set(values) - allowed:
-                raise AccessError('No se permite fijar el estado o los identificadores de un pago.')
-            subscription = self.env['erpec.subscription'].browse(values.get('subscription_id')).exists()
-            provider = self.env['erpec.deuna.provider'].browse(values.get('provider_id')).exists()
-            if not subscription or not provider:
-                raise ValidationError('Selecciona contrato y configuración DEUNA.')
-            subscription.check_access('read')
-            provider.check_access('read')
-            if (subscription.billing_owner != 'deuna_test' or subscription.activated_at
-                    or provider.company_id != subscription.company_id):
-                raise ValidationError('Usa un contrato borrador DEUNA y configuración de la misma organización.')
-            values.update(company_id=subscription.company_id.id, reference='SK' + uuid.uuid4().hex[:16].upper(),
-                          currency_id=self.env.ref('base.USD').id)
-        return super().create(values_list)
+        return super().create([dict(self._creation_values(values), reference='SK' + uuid.uuid4().hex[:16].upper(),
+                                    currency_id=self.env.ref('base.USD').id) for values in values_list])
 
     def write(self, values):
-        administrator(self.env)
+        self._check_operator()
         self.check_access('write')
         if set(values) - {'amount_without_tax', 'amount_with_tax', 'tax'}:
             raise AccessError('Solo las acciones verificadas pueden modificar el estado del pago.')
@@ -101,49 +112,71 @@ class Payment(models.Model):
     def _update(self, values):
         return super().write(values)
 
+    def _source_lock_target(self):
+        """Fila del origen del cobro que se bloquea junto con la compañía, el proveedor y el pago."""
+        self.ensure_one()
+        return 'erpec_subscription', self.subscription_id.id
+
     def _lock(self):
-        # Todas las rutas comparten orden: compañía, contrato, proveedor, pago.
+        # Todas las rutas comparten orden: compañía, origen del cobro, proveedor, pago.
         for record in self.sorted('id'):
-            for table, identifier in [('res_company', record.company_id.id),
-                                      ('erpec_subscription', record.subscription_id.id),
+            for table, identifier in [('res_company', record.company_id.id), record._source_lock_target(),
                                       ('erpec_deuna_provider', record.provider_id.id),
                                       ('erpec_deuna_payment', record.id)]:
                 self.env.cr.execute('SELECT id FROM ' + table + ' WHERE id=%s FOR UPDATE', [identifier])
         self.invalidate_recordset()
 
     def _contract_digest(self):
+        """Huella de lo acordado con el origen: un cobro solo se concilia si no cambió después de enviarlo."""
         return self.subscription_id._payment_contract_digest()
+
+    def _charge_problem(self):
+        """Motivo por el que el origen ya no admite este cobro, o False."""
+        self.ensure_one()
+        if self.subscription_id.billing_owner != 'deuna_test' or self.subscription_id.activated_at:
+            return 'El contrato ya no corresponde a un borrador pendiente de pago.'
+        return False
+
+    def _charge_detail(self):
+        """Detalle que ve el pagador en DEUNA (máximo 50 caracteres)."""
+        self.ensure_one()
+        return 'SK ERP contrato %d' % self.subscription_id.id
+
+    def _return_link(self):
+        """Destino del enlace manual de la página de retorno: (ruta local, texto)."""
+        self.ensure_one()
+        return '/', 'Volver al inicio'
 
     def action_prepare(self):
         self.ensure_one()
-        administrator(self.env)
+        self._check_operator()
         self.check_access('write')
         self._lock()
         if self.state != 'draft':
             raise ValidationError('El pago ya fue enviado. Revisa su estado; no se enviará un segundo cobro.')
         if not self.provider_id.available:
             raise ConfigurationError('DEUNA no está disponible: %s' % (self.provider_id.status or 'completa la configuración.'))
-        if self.subscription_id.billing_owner != 'deuna_test' or self.subscription_id.activated_at:
-            raise ValidationError('El contrato ya no corresponde a un borrador pendiente de pago.')
+        problem = self._charge_problem()
+        if problem:
+            raise ValidationError(problem)
         self._update({'state': 'queued', 'contract_digest': self._contract_digest(), 'last_error': False})
-        self.env.ref('erpec_deuna.payment_cron')._trigger()
+        self.env.ref('erpec_deuna.payment_cron').sudo()._trigger()
         return True
 
     def _prepare(self):
         self.ensure_one()
         provider = self.provider_id
-        if (provider.company_id != self.company_id or self._contract_digest() != self.contract_digest
-                or self.subscription_id.billing_owner != 'deuna_test' or self.subscription_id.activated_at):
-            raise ValidationError('DEUNA_CONTRACT_CHANGED: revisa el contrato y la organización antes de iniciar un cobro.')
+        if provider.company_id != self.company_id or self._contract_digest() != self.contract_digest or self._charge_problem():
+            raise ValidationError('DEUNA_CONTRACT_CHANGED: revisa el origen del cobro y la organización antes de iniciarlo.')
         payload = contract.payment_request(
-            self.reference, self._amount_cents(), 'SK ERP contrato %d' % self.subscription_id.id, provider.sudo().point_of_sale,
+            self.reference, self._amount_cents(), self._charge_detail(), provider.sudo().point_of_sale,
             callback_url=provider.public_url.rstrip('/') + RETURN_PATH + self.reference, expiry_minutes=provider.expiry_minutes)
         link, transaction_id = contract.parse_payment_response(provider._request('payment/request', payload, self.reference))
         self._update({'state': 'prepared', 'checkout_url': link, 'transaction_id': transaction_id, 'last_error': False})
 
     def action_open_checkout(self):
         self.ensure_one()
-        administrator(self.env)
+        self._check_operator()
         self.check_access('read')
         if self.state != 'prepared':
             raise ValidationError('El enlace solo está disponible cuando el pago está preparado.')
@@ -206,14 +239,18 @@ class Payment(models.Model):
         if self.state != 'approved' or self.reconciled:
             return
         if self._contract_digest() != self.contract_digest:
-            raise ValidationError('DEUNA_CONTRACT_CHANGED: las condiciones cambiaron. Revisar manualmente; no se activó el servicio.')
-        self.subscription_id._settle_confirmed_payment()
+            raise ValidationError('DEUNA_CONTRACT_CHANGED: las condiciones cambiaron. Revisar manualmente; no se aplicó el cobro.')
+        self._settle()
         self._update({'reconciled': True, 'last_error': False})
 
+    def _settle(self):
+        """Aplica en el origen un cobro ya confirmado por DEUNA. Se ejecuta una sola vez."""
+        self.subscription_id._settle_confirmed_payment()
+
     def action_check(self):
-        """Consulta manual del administrador: confirma o reintenta la conciliación sin crear un segundo cobro."""
+        """Consulta manual del operador: confirma o reintenta la conciliación sin crear un segundo cobro."""
         self.ensure_one()
-        administrator(self.env)
+        self._check_operator()
         self.check_access('write')
         self._lock()
         if self.state == 'approved' and not self.reconciled:
@@ -221,7 +258,7 @@ class Payment(models.Model):
         elif self.state in ('prepared', 'confirming', 'review'):
             self._update({'state': 'confirming', 'attempts': 0})
             self._try_confirm()
-            self.env.ref('erpec_deuna.payment_cron')._trigger()
+            self.env.ref('erpec_deuna.payment_cron').sudo()._trigger()
         else:
             raise ValidationError('No hay un cobro preparado para consultar. Revisa DEUNA antes de preparar otro pago.')
         return True

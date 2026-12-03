@@ -41,3 +41,13 @@ class SelfserviceRequest(models.Model):
             'amount_without_tax': quote['untaxed'] if not quote['tax'] else 0,
             'amount_with_tax': quote['untaxed'] if quote['tax'] else 0, 'tax': quote['tax']})
         return 'deuna_payment_id', payment
+
+
+class Payment(models.Model):
+    _inherit = 'erpec.deuna.payment'
+
+    def _return_link(self):
+        self.ensure_one()
+        if self.env['erpec.selfservice.request'].sudo().search_count([('deuna_payment_id', '=', self.id)]):
+            return '/mi-servicio', 'Volver a mi servicio'
+        return super()._return_link()

@@ -1,0 +1,32 @@
+<odoo>
+<record id="move_form_deuna" model="ir.ui.view"><field name="name">account.move.form.erpec.deuna</field><field name="model">account.move</field>
+<field name="inherit_id" ref="account.view_move_form"/><field name="arch" type="xml">
+<xpath expr="//header" position="inside">
+<button name="action_deuna_charge" type="object" string="Cobrar con DEUNA" groups="account.group_account_invoice" invisible="not ec_deuna_offered or ec_deuna_stage not in ['none', 'draft'] or payment_state not in ['not_paid', 'partial']"/>
+<button name="action_deuna_open" type="object" string="Abrir pago DEUNA" groups="account.group_account_invoice" invisible="ec_deuna_stage != 'prepared'"/>
+<button name="action_deuna_check" type="object" string="Consultar pago DEUNA" groups="account.group_account_invoice" invisible="ec_deuna_stage not in ['prepared', 'confirming', 'review', 'approved']"/>
+</xpath>
+<xpath expr="//sheet" position="before">
+<field name="ec_deuna_offered" invisible="1"/><field name="ec_deuna_stage" invisible="1"/>
+<div role="status" class="alert alert-info mb-0" invisible="not ec_deuna_note"><field name="ec_deuna_note" nolabel="1" readonly="1"/></div>
+</xpath>
+</field></record>
+
+<record id="payment_list_invoice" model="ir.ui.view"><field name="name">erpec.deuna.payment.list.invoice</field><field name="model">erpec.deuna.payment</field>
+<field name="inherit_id" ref="erpec_deuna.payment_list"/><field name="arch" type="xml">
+<field name="subscription_id" position="after"><field name="move_id"/></field>
+</field></record>
+<record id="payment_form_invoice" model="ir.ui.view"><field name="name">erpec.deuna.payment.form.invoice</field><field name="model">erpec.deuna.payment</field>
+<field name="inherit_id" ref="erpec_deuna.payment_form"/><field name="arch" type="xml">
+<field name="subscription_id" position="attributes"><attribute name="invisible">move_id</attribute><attribute name="required">not move_id</attribute></field>
+<field name="subscription_id" position="after"><field name="move_id" invisible="not move_id"/></field>
+<field name="amount_without_tax" position="attributes"><attribute name="invisible">move_id</attribute></field>
+<field name="amount_with_tax" position="attributes"><attribute name="invisible">move_id</attribute></field>
+<field name="tax" position="attributes"><attribute name="invisible">move_id</attribute></field>
+<field name="reconciled" position="after"><field name="collection_id" invisible="not move_id"/></field>
+</field></record>
+<record id="provider_form_invoice" model="ir.ui.view"><field name="name">erpec.deuna.provider.form.invoice</field><field name="model">erpec.deuna.provider</field>
+<field name="inherit_id" ref="erpec_deuna.provider_form"/><field name="arch" type="xml">
+<field name="expiry_minutes" position="after"><field name="collection_journal_id"/></field>
+</field></record>
+</odoo>

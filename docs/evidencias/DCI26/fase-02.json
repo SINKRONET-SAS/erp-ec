@@ -1,0 +1,30 @@
+{
+  "plan": "DCI26",
+  "phase": "DCI26-02",
+  "date": "2026-12-03",
+  "afterChange": {
+    "command": "scripts/verify-deuna.py",
+    "modules": [
+      "erpec_base",
+      "erpec_deuna",
+      "erpec_deuna_invoice",
+      "erpec_selfservice_deuna"
+    ],
+    "tests": 105,
+    "failed": 0,
+    "testsPerModule": {
+      "erpec_base": "16",
+      "erpec_deuna": "76",
+      "erpec_deuna_invoice": "15",
+      "erpec_selfservice_deuna": "20"
+    },
+    "database": "temporal, eliminada"
+  },
+  "delivered": [
+    "erpec_base: account.move._ec_register_collection, registrador único de cobranza",
+    "erpec_deuna: puntos de extensión del pago sin columnas nuevas y enlace manual en la página de retorno",
+    "erpec_deuna_invoice: cobro DEUNA sobre facturas de cliente, diario de cobranza, revisión ante discordancias",
+    "erpec_selfservice_deuna: retorno hacia Mi servicio"
+  ],
+  "limits": "respuestas simuladas; sin llamadas a DEUNA; canal solo Sandbox y apagado por defecto; módulo nuevo sin instalar en instancias vivas"
+}

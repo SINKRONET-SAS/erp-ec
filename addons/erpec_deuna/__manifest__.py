@@ -1,6 +1,6 @@
 {
     'name': 'ERP EC · DEUNA Negocios',
-    'version': '18.0.1.2.1',
+    'version': '18.0.1.3.0',
     'license': 'Other proprietary',
     'author': 'SINKRONET S.A.S.',
     'depends': ['erpec_provision', 'erpec_secrets'],
