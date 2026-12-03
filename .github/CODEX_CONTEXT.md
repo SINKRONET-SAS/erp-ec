@@ -1,3 +1,14 @@
+# DCI26 - diagnóstico integral, cobros DEUNA e integraciones de checkout, 03-12-2026
+
+- El titular pidió diagnóstico integral (regresiones, bugs, mojibake), canal DEUNA, facturacion desde el ERP cuando el pago se cierra en otra aplicacion (SINKRONET Facturador, SKNOMINA u otros) con registro de venta y cobranza, plan y gobierno, ejecucion de sus prompts, revision, cierre, commit y push a `main`.
+- Diagnóstico: `docs/DIAGNOSTICO_INTEGRAL_DCI26.md`. Plan: `docs/PLAN_HAIKY_DIAGNOSTICO_COBROS_INTEGRACIONES_DCI26.md`. Prompts `ERPEC26-DCI26-00` a `-06`. Bloque `diagnosticIntegrationsDCI26` del AuditLock.
+- Fases: 00 gobierno; 01 correcciones (webhook DEUNA, renovación entre canales, cola del conector fiscal); 02 DEUNA para facturas de clientes (`erpec_deuna_invoice`); 03 entrada de checkouts externos (`erpec_checkout`); 04 procesamiento de venta, factura, cobranza y autoridad fiscal; 05 API, pantallas, guía y aceptación; 06 verificación, cierre y publicación.
+- Autoridades: contabilidad y cobranza las registra el ERP; una sola autoridad fiscal por comprobante (`erp` o `external`); factura en cola no es factura autorizada.
+- Límites: `sinkroniq-mobile` y `nuevo_nomina` en solo lectura; sin credenciales reales, producción ni cobros; sin instalar en instancias vivas; DEUNA sigue solo en Sandbox y con bloqueos externos.
+- Aviso: el repositorio `SINKRONET-SAS/erp-ec` es público aunque se declaraba privado; la visibilidad la decide el titular.
+
+---
+
 # DI06 - segunda pasada renovada, 07-11-2026
 
 Estado vigente: CI 7ea9a11 aprobado en sus cinco trabajos. Nueva correccion DI06-15 en importaciones 18.0.1.0.2: leer valoracion/metodo de costo en la empresa del documento. Dos casos ORM nuevos ejecutados sin error. Suite completa actual: 740 pruebas, 0 fallos, 5 errores de permisos en temporales y 3 omisiones; no aprobada. Fallos de preparacion inicial de pruebas corregidos y conservados. 23 pruebas locales aprobadas; sintaxis/UTF-8 en 350 archivos, 27 versiones y matriz de 19 filas coherentes. Evidencia revision-20261107.json. Siguiente: repetir suite desde PowerShell del titular o CI con permisos normales, publicar correccion y validar nuevo CI. Git de solo lectura en esta sesion. DI06-04 a DI06-11 y aceptaciones externas siguen abiertas; no hay despliegue.

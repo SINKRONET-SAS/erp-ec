@@ -1,0 +1,30 @@
+{
+  "plan": "DCI26",
+  "phase": "DCI26-00",
+  "date": "2026-12-03",
+  "commit": "8adf18e",
+  "suite": {
+    "command": ".venv/Scripts/python.exe scripts/test-integrated.py",
+    "tests": 831,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 3,
+    "database": "temporal, eliminada al terminar",
+    "skippedReason": "tres pruebas de tesorería requieren la demo sembrada"
+  },
+  "governance": {
+    "verify-governance": "válido",
+    "verify-project-state": "válido",
+    "test-governance": "6/6",
+    "test-project-state": "6/6",
+    "check-module-versions": "sin desfase, 29 módulos",
+    "render-di25-matrix": "sin diferencias",
+    "test-di06-calculations": "11 casos",
+    "test-di25-demo-runner": "7 casos"
+  },
+  "textScan": "sin mojibake propio; coincidencias legítimas documentadas en el diagnóstico",
+  "secretScan": "solo credenciales sintéticas de pruebas en el árbol e historial",
+  "schemaDrift": "sin desfase en fundador, demo, a, b y respaldo del fundador; una columna ausente en la configuración de un respaldo de la demo fuera de servicio",
+  "repositoryVisibility": "PUBLIC (consulta a GitHub); no modificada",
+  "limits": "sin llamadas a DEUNA, PayPhone ni SRI; sin cambios en instancias vivas ni en repositorios fuente"
+}

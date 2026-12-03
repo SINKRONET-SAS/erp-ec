@@ -4,7 +4,7 @@
   "phaseCompleted": "ERPEC26-03",
   "phaseInProgress": "ERPEC26-04",
   "status": "partial-awaiting-external-validation",
-  "updatedAt": "2026-12-02T01:04:47.961Z",
+  "updatedAt": "2026-12-03T14:50:46.237Z",
   "filesModified": [
     ".dockerignore",
     ".github/CODEX_CONTEXT.md",
@@ -20,6 +20,13 @@
     ".github/prompts/ERPEC26-DC02-00.md",
     ".github/prompts/ERPEC26-DC02-A.md",
     ".github/prompts/ERPEC26-DC02-B.md",
+    ".github/prompts/ERPEC26-DCI26-00.md",
+    ".github/prompts/ERPEC26-DCI26-01.md",
+    ".github/prompts/ERPEC26-DCI26-02.md",
+    ".github/prompts/ERPEC26-DCI26-03.md",
+    ".github/prompts/ERPEC26-DCI26-04.md",
+    ".github/prompts/ERPEC26-DCI26-05.md",
+    ".github/prompts/ERPEC26-DCI26-06.md",
     ".github/prompts/ERPEC26-DEUEC26-00.md",
     ".github/prompts/ERPEC26-DEUEC26-01.md",
     ".github/prompts/ERPEC26-DEUEC26-02.md",
@@ -337,6 +344,7 @@
     "docs/DIAGNOSTICO_COMERCIAL_MODULOS_ACTIVOS_CM28.md",
     "docs/DIAGNOSTICO_CONTRASTADO_DC02.md",
     "docs/DIAGNOSTICO_INTEGRACION_TROPICALIZACION_IT26.md",
+    "docs/DIAGNOSTICO_INTEGRAL_DCI26.md",
     "docs/DIAGNOSTICO_INTEGRAL_DI06.md",
     "docs/DIAGNOSTICO_INTEGRAL_DI25.md",
     "docs/DIAGNOSTICO_INTEGRAL_DI26.md",
@@ -349,6 +357,7 @@
     "docs/PLAN_HAIKY_CANALES_PAGO_DEUNA_DEUEC26.md",
     "docs/PLAN_HAIKY_COMERCIAL_MODULOS_ACTIVOS_CM28.md",
     "docs/PLAN_HAIKY_CONTRASTE_DIAGNOSTICO_DC02.md",
+    "docs/PLAN_HAIKY_DIAGNOSTICO_COBROS_INTEGRACIONES_DCI26.md",
     "docs/PLAN_HAIKY_DIAGNOSTICO_INTEGRAL_DI06.md",
     "docs/PLAN_HAIKY_DIAGNOSTICO_MEJORA_DI25.md",
     "docs/PLAN_HAIKY_DIAGNOSTICO_MEJORA_DI26.md",
@@ -371,6 +380,7 @@
     "docs/evidencias/AuditLock.before-DC02-A-20261003T015932736Z.json",
     "docs/evidencias/AuditLock.before-DC02-B-20261003T021136402Z.json",
     "docs/evidencias/AuditLock.before-DC02-PUBLICACION-20261003T021448336Z.json",
+    "docs/evidencias/AuditLock.before-DCI26-00-20261203T145046Z.json",
     "docs/evidencias/AuditLock.before-DEUEC26-00-20261201T155053Z.json",
     "docs/evidencias/AuditLock.before-DEUEC26-01-20261201T161157Z.json",
     "docs/evidencias/AuditLock.before-DEUEC26-02-20261201T161929Z.json",
@@ -515,6 +525,7 @@
     "docs/evidencias/DC02/contraste.json",
     "docs/evidencias/DC02/tesoreria.json",
     "docs/evidencias/DC02/validacion.json",
+    "docs/evidencias/DCI26/linea-base.json",
     "docs/evidencias/DEUEC26/DEUEC26-01.json",
     "docs/evidencias/DEUEC26/DEUEC26-02.json",
     "docs/evidencias/DEUEC26/DEUEC26-03.json",
@@ -854,7 +865,10 @@
     "DEUEC26-06-R1: soupsieve 4.1.4 validado con beautifulsoup4 4.15.0 y ofxparse; pip-audit sobre el lock de produccion sin vulnerabilidades conocidas",
     "DEUEC26-S1: ensayo aislado sobre copia de la base del fundador con filestore: instalacion y actualizacion sin errores, asientos identicos (4 asientos, 12 lineas, 505 cuentas, total 23.00), menus presentes, copia eliminada",
     "DEUEC26-S1: instalacion real en el fundador con mantenimiento y respaldo completo; sin desfase de esquema; asientos identicos; erpec_deuna y erpec_selfservice_deuna instalados; DEUNA sin configuracion y apagado; autoservicio ofrece PayPhone y DEUNA; /autoservicio 200",
-    "DEUEC26-S1: no se cargaron credenciales ni se llamo a DEUNA; scripts/install-deuna.py con ensayo obligatorio previo a --apply"
+    "DEUEC26-S1: no se cargaron credenciales ni se llamo a DEUNA; scripts/install-deuna.py con ensayo obligatorio previo a --apply",
+    "DCI26-00: línea base de la suite integrada sobre 8adf18e: 831 pruebas, 0 fallos, 0 errores, 3 omisiones",
+    "DCI26-00: verify-project-state, test-governance 6/6, test-project-state 6/6, check-module-versions, matriz DI25, cálculos DI06 y ejecutor demo DI25 sin fallos",
+    "DCI26-00: barrido de texto sin mojibake propio y barrido de secretos solo con credenciales sintéticas"
   ],
   "pendingChecks": [
     "OP24: eliminar 6 carpetas .cache/windows/recoveries/*/data con permisos de Windows (takeown/icacls como administrador)",
@@ -890,11 +904,13 @@
     "DEUEC26: registrar URL HTTPS del webhook y su encabezado propio en el Portal de Negocios; estado final de payment/info y campos sin confirmar",
     "DEUEC26: confirmar por escrito tarjetas ecommerce, comisiones, abono y host de producción; producción requiere autorización específica",
     "DEUEC26: confirmar la CI del SHA con soupsieve 4.1.4 (suite integrada y auditoria de dependencias)",
-    "DEUEC26-S1: apuntar la ruta pruebas.erpsk.com del tunel al 8199 (fundador); cargar credenciales de Sandbox y punto de venta en Configurar DEUNA; registrar el webhook en el Portal de Negocios"
+    "DEUEC26-S1: apuntar la ruta pruebas.erpsk.com del tunel al 8199 (fundador); cargar credenciales de Sandbox y punto de venta en Configurar DEUNA; registrar el webhook en el Portal de Negocios",
+    "DCI26: la visibilidad pública del repositorio requiere decisión del titular",
+    "DCI26: ejecutar las fases 01 a 06"
   ],
   "fileHashes": {
     ".dockerignore": "4c0b680af42a8153b876fff7bd76491ae9b48690cd682bd3bdd6ec57f2ab01e1",
-    ".github/CODEX_CONTEXT.md": "fe3ff2a3ba36dd7667ffd5ddc8179f6f00d3942b8dafb9c6262764f7c0acddef",
+    ".github/CODEX_CONTEXT.md": "de7cfcc00f832b0e8de6fcd7c4e72c779a6f82bc859c2a77d302e935907393a8",
     ".github/prompts/ERPEC26-CM28-00.md": "22026ef94ee92d6cbd3306513c1f86f517862838a658a69b6d9a873dfb6535eb",
     ".github/prompts/ERPEC26-CM28-A.md": "72db6c0389e4ffd864dc16d72dd79796ec7894ac28b865edb203f47068fc24f1",
     ".github/prompts/ERPEC26-CM28-B.md": "8cd1b691fd940304c9b5cf4290ae828a29b3d2be71e0fda0605143d5d150ea0f",
@@ -907,6 +923,13 @@
     ".github/prompts/ERPEC26-DC02-00.md": "06b6088da90ea85acde9131ee8c5558c706eec11b5c126e37e825d48b8963adf",
     ".github/prompts/ERPEC26-DC02-A.md": "0b232822231269ff7dde4b3368372151d7ea5fde0482886819015eb35a724182",
     ".github/prompts/ERPEC26-DC02-B.md": "1cbb621e4c0e6256605003446132481465e824e3a1a6400d682230061ceb387d",
+    ".github/prompts/ERPEC26-DCI26-00.md": "cbdfa646246ce4d865e4f7301a08286c83d0c3b79740fea7348c7971268ad789",
+    ".github/prompts/ERPEC26-DCI26-01.md": "60df7fccb21666b4109a711b9faf8a023a116f4df1488f94f773ae5d5b696922",
+    ".github/prompts/ERPEC26-DCI26-02.md": "1a93c13d92ff806e05c6a81f3101d67997b51ee9b07204c93c367c52fdb94a62",
+    ".github/prompts/ERPEC26-DCI26-03.md": "1adf427e1b7f3964c74314d6b4d3618bf39396a85e89a26919b637228cbafc9c",
+    ".github/prompts/ERPEC26-DCI26-04.md": "f0e6d2b2458552e02600f5d8e9daa89781069ef5282ff3109e8ee41ff3a0d793",
+    ".github/prompts/ERPEC26-DCI26-05.md": "8a26180af426f89ff5e98c4c6f9bc4b1d9a87d2767a536e4d8cfa8d63bd3f250",
+    ".github/prompts/ERPEC26-DCI26-06.md": "b45ff319722f4aef26d2cd9ca7238fc039880272e0fa1ed92b4a1f401a2e5de9",
     ".github/prompts/ERPEC26-DEUEC26-00.md": "1407674abd54b6a860cf4ef38fd96e664f004f703570ccbc14ac63f91dd58fa6",
     ".github/prompts/ERPEC26-DEUEC26-01.md": "bae45b0ee0f3b1b65459da66fd1b76e2a426da03987159d3e74f6ae04945752e",
     ".github/prompts/ERPEC26-DEUEC26-02.md": "c3b21dd7d19a76f4648baa4aa02b92b199f7450f8fd45646b425791c72a83ff9",
@@ -947,7 +970,7 @@
     ".github/prompts/ERPEC26-NM27.md": "7502c55ec13564da583d1263aff66f19882a34fd4e81ba138ab7cf62f3156101",
     ".github/workflows/tests.yml": "1e33e95406242a676b8ddfd428a78fe2ac3c80d3d5389bf3c509358e5e3a0f3a",
     ".gitignore": "6c9782e402c50080b7c0d2e150624c30d55a9acd72f5bfba2ca0883df93ec549",
-    "README.md": "ea8a0694a1becd8c53e78796dce4473cc58d41523ada674ec1d595dfd9375e2d",
+    "README.md": "136a6be6e5c6693e185ad223e499693a25d6eefdd91aa9a541a8591d6ee50fa8",
     "addons/erpec_acceptance/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "addons/erpec_acceptance/__manifest__.py": "24bf3522041496e18e1cc3e8ccae560aed2121ed4f657ab1987f9704e1bf620e",
     "addons/erpec_acceptance/matrix.py": "79161da0205b9e9fb04ca49ffa039cba90396619ee32bb45dbd91da10bf2590b",
@@ -1224,6 +1247,7 @@
     "docs/DIAGNOSTICO_COMERCIAL_MODULOS_ACTIVOS_CM28.md": "231affd3c00aa61337bdc83f3f57a1092e9a2f480930ed600417d7b6e54cfdcb",
     "docs/DIAGNOSTICO_CONTRASTADO_DC02.md": "ce57f73f9e11b559865c65108e238cdf8eea7c90d3c585da16df806b41c6afbf",
     "docs/DIAGNOSTICO_INTEGRACION_TROPICALIZACION_IT26.md": "2d60e5a5eb2824715efc09e30464fb3e3c551ddc20cc7f2d29d7a60620c53d55",
+    "docs/DIAGNOSTICO_INTEGRAL_DCI26.md": "035b984795cfbf1cfcd33f272e1919ce3d1031f8033998285c29853862a07298",
     "docs/DIAGNOSTICO_INTEGRAL_DI06.md": "87b0bc4cddf874579a67468010c50182306eb24bf79aa83602073bc5eaaa0f38",
     "docs/DIAGNOSTICO_INTEGRAL_DI25.md": "faf1e2712d152b517d8cf06a9cb3ee90b6c9018ba25a4a8cfa46c864fbeb74a3",
     "docs/DIAGNOSTICO_INTEGRAL_DI26.md": "1ae2eea8fba3f0bc8a3ed28606e078cd46cadacbac65ddeb63c0ef558d39e10c",
@@ -1236,10 +1260,11 @@
     "docs/PLAN_HAIKY_CANALES_PAGO_DEUNA_DEUEC26.md": "6071b0ff34a877bc0a74a5d5d84183cba8d285b39469aef89572e7321a6d271b",
     "docs/PLAN_HAIKY_COMERCIAL_MODULOS_ACTIVOS_CM28.md": "9a81bc9baf0135eb399aa680e5ab01ff08edc4fa4a2113842efa8bcfc774b897",
     "docs/PLAN_HAIKY_CONTRASTE_DIAGNOSTICO_DC02.md": "3191e128c87c8a60809b8a6be22000dfdbc864baa55d82ec1c38df746acde588",
+    "docs/PLAN_HAIKY_DIAGNOSTICO_COBROS_INTEGRACIONES_DCI26.md": "e9c2b50fe69f85e97ad636e2b4700656cadb7c7a885f4f2294685f6efe2bc83b",
     "docs/PLAN_HAIKY_DIAGNOSTICO_INTEGRAL_DI06.md": "0b88287a8bc2b6ef0a761e17e5747373bcc57020f9e6d628bd7b0c5fa651f75d",
     "docs/PLAN_HAIKY_DIAGNOSTICO_MEJORA_DI25.md": "1337eecd21e1b3139b8f8a5c88737888da4b09667c29882888adb559292ee259",
     "docs/PLAN_HAIKY_DIAGNOSTICO_MEJORA_DI26.md": "b46d6cf2c28958762256824b855999ecbccfc78c3db60054980413b6f4bd11fc",
-    "docs/PLAN_HAIKY_ERPEC26.md": "3676253a9d2172d345f7b77b413eefee846f7086bd5860e6c2ec1a81507f6f7c",
+    "docs/PLAN_HAIKY_ERPEC26.md": "4c5c4f5a2d1f50d73f423c66892653afeda0c06001bf4d5417dc80fd03cfa846",
     "docs/PLAN_HAIKY_INTEGRACION_TROPICALIZACION_IT26.md": "731375d4a553fdeb6fc0dd436a00bb711f49ff951a3ce15e9a66f99da3a1f5e9",
     "docs/REGRESION_NAVEGACION_RG03.md": "8ee04dd606cfd11d92dce6eed2613ced2eae3cc20ec271dcf1d7379742fbc1f2",
     "docs/VALIDACION_ARCHIVOS_BANCARIOS.md": "08cf498beed7745f7ebf899d1eeeeae1ac0993331b1e94fc4226978781538c01",
@@ -1258,6 +1283,7 @@
     "docs/evidencias/AuditLock.before-DC02-A-20261003T015932736Z.json": "50ce6d5bb14d7fb1ffc7cb9c98a659c4c871735af9e73a12b798d901c7a45331",
     "docs/evidencias/AuditLock.before-DC02-B-20261003T021136402Z.json": "7d841d2986c81cba083ef1e5eaccb4036f00ed2287bd888cf33a924b35452489",
     "docs/evidencias/AuditLock.before-DC02-PUBLICACION-20261003T021448336Z.json": "f5f9857e65186c344f6b3cbaa1274b8b032c479183696dba9217f39b7e8564f3",
+    "docs/evidencias/AuditLock.before-DCI26-00-20261203T145046Z.json": "1675d1f28234f54e8cdf720c02c4c045377c7e2635bfe31b7fcc472960e2b9a3",
     "docs/evidencias/AuditLock.before-DEUEC26-00-20261201T155053Z.json": "68f378ac503313a38c1a1c1174fee1a7858f5ceff670e2b9407b9786ad724fb9",
     "docs/evidencias/AuditLock.before-DEUEC26-01-20261201T161157Z.json": "c71acbb9120153230bfdecdea4d79c9be9c07134bbd9b3117801eb353d684cfe",
     "docs/evidencias/AuditLock.before-DEUEC26-02-20261201T161929Z.json": "5be44a8b73c19e2163b96f5323c87c9b99e9be8f804b4d041fbaa7d34dcb62a6",
@@ -1402,6 +1428,7 @@
     "docs/evidencias/DC02/contraste.json": "d470d2ad5bc083b8adec56470fd973e67e90cd5daf9a90cb739d4374a60ec243",
     "docs/evidencias/DC02/tesoreria.json": "c3c6abe4be2e5650d643819e70ab82ddd1f305865a8be7ce14dbb25460d539cc",
     "docs/evidencias/DC02/validacion.json": "457b88696d79da30d33e126b52edd7678e3f2c231c92e1b7e53c7f0d81e9f926",
+    "docs/evidencias/DCI26/linea-base.json": "3c3bafc70fec5f4cea5a4ef06f4b7292e33eb600f36bf397ada99773983bb90b",
     "docs/evidencias/DEUEC26/DEUEC26-01.json": "464934a7662bed2ae3a2ab0c86be52d6165b4c56dc1bbc6d90abf5cff1c2379c",
     "docs/evidencias/DEUEC26/DEUEC26-02.json": "02ac60f375fece3b57f45d40a88c8a59063482241ed90c0c472d3e18a7454ad6",
     "docs/evidencias/DEUEC26/DEUEC26-03.json": "3691a998f6dd21216502e58cb2ccc91a8a73270fcc506c5d8c24612dd134e69c",
@@ -1540,9 +1567,9 @@
     "scripts/verify-project-state.cjs": "4671c3dbe483e52241dd83e840c6e0ed2901891d46ea61b9043f877af1027c73",
     "scripts/verify-rdep-dimm.py": "cfac718f167e7a1ba68d703dfbb71d288e346798bad388948e2a05535fd8724e"
   },
-  "previousAuditLockSnapshot": "docs/evidencias/AuditLock.before-DEUEC26-S1-20261202T010447Z.json",
-  "previousAuditLockHash": "4c1e224349985eb99063d100bd5d1839f46a415126f7c8f171cb4a3ad0bdac99",
-  "signature": "10d0f2779b61dd4f32e8bf91774ad4d2516d391d073de170814751f7a9d93b66",
+  "previousAuditLockSnapshot": "docs/evidencias/AuditLock.before-DCI26-00-20261203T145046Z.json",
+  "previousAuditLockHash": "1675d1f28234f54e8cdf720c02c4c045377c7e2635bfe31b7fcc472960e2b9a3",
+  "signature": "3fc467402e3404a3200e83d2a71bb66c459969cd66d145064d0c9c8ca98c72a6",
   "taxProcess": {
     "phaseCompleted": "TX08",
     "status": "conciliacion-tarifas-instalada-verificada",
@@ -1609,7 +1636,14 @@
     ".github/prompts/ERPEC26-DEUEC26-03.md",
     ".github/prompts/ERPEC26-DEUEC26-04.md",
     ".github/prompts/ERPEC26-DEUEC26-05.md",
-    ".github/prompts/ERPEC26-DEUEC26-06.md"
+    ".github/prompts/ERPEC26-DEUEC26-06.md",
+    ".github/prompts/ERPEC26-DCI26-00.md",
+    ".github/prompts/ERPEC26-DCI26-01.md",
+    ".github/prompts/ERPEC26-DCI26-02.md",
+    ".github/prompts/ERPEC26-DCI26-03.md",
+    ".github/prompts/ERPEC26-DCI26-04.md",
+    ".github/prompts/ERPEC26-DCI26-05.md",
+    ".github/prompts/ERPEC26-DCI26-06.md"
   ],
   "diagnosticImprovementDI26": {
     "plan": "docs/PLAN_HAIKY_DIAGNOSTICO_MEJORA_DI26.md",
@@ -1693,5 +1727,15 @@
       "DEUEC26-06": "completed"
     },
     "evidence": "docs/evidencias/DEUEC26/DEUEC26-06.json"
+  },
+  "diagnosticIntegrationsDCI26": {
+    "plan": "docs/PLAN_HAIKY_DIAGNOSTICO_COBROS_INTEGRACIONES_DCI26.md",
+    "diagnosis": "docs/DIAGNOSTICO_INTEGRAL_DCI26.md",
+    "scope": "diagnóstico, correcciones, DEUNA para facturas e integración de checkouts externos; local, sin producción ni instancias vivas",
+    "phaseCompleted": "DCI26-00",
+    "phases": {
+      "DCI26-00": "completed-pass"
+    },
+    "evidence": "docs/evidencias/DCI26/"
   }
 }

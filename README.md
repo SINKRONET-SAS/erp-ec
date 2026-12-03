@@ -15,4 +15,4 @@ La revisión Community aprobada consta en [upstream.json](upstream.json); su inv
 
 Validación: node scripts/verify-governance.cjs y node scripts/verify-project-state.cjs. La integridad y coherencia documental no sustituyen pruebas funcionales ni acreditan homologación.
 
-Repositorio privado: https://github.com/SINKRONET-SAS/erp-ec. Rama de trabajo: codex/erpec26-implementacion; base main.
+Repositorio: https://github.com/SINKRONET-SAS/erp-ec (visibilidad pública al 03-12-2026; el código es propietario y la decisión sobre la visibilidad corresponde al titular, ver [diagnóstico DCI26](docs/DIAGNOSTICO_INTEGRAL_DCI26.md)). Rama de trabajo: codex/erpec26-implementacion; base main.

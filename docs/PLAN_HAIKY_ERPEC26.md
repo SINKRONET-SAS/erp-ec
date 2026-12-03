@@ -70,3 +70,7 @@ El pronunciamiento técnico recibido observa y devuelve la versión 18.0.1.11.0.
 ## Canales de pago DEUNA autorizados — 01-12-2026
 
 El titular pidió implementar en el ERP los canales de pago DEUNA (DEUNA Negocios, Sandbox) a partir del trabajo de `sinkroniq-mobile`. Plan y gobierno en `docs/PLAN_HAIKY_CANALES_PAGO_DEUNA_DEUEC26.md` (complemento DEUEC26, prompts `ERPEC26-DEUEC26-00` a `-06`). Es un incremento local: no cierra las fases 04 a 08 ni sustituye la validación externa de DEUNA; PayPhone se conserva como canal vigente.
+
+## Diagnóstico integral, cobros e integraciones autorizados — 03-12-2026
+
+El titular pidió un diagnóstico integral, el canal DEUNA y la posibilidad de que el ERP EC registre venta, factura y cobranza cuando el pago se cierra en otra aplicación. Complemento DCI26: `docs/PLAN_HAIKY_DIAGNOSTICO_COBROS_INTEGRACIONES_DCI26.md`, diagnóstico en `docs/DIAGNOSTICO_INTEGRAL_DCI26.md` y prompts `ERPEC26-DCI26-00` a `-06`. Es un incremento local: no cierra las fases 04 a 08, no declara homologación ni activa DEUNA, y no modifica los repositorios fuente.
