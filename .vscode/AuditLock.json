@@ -4,7 +4,7 @@
   "phaseCompleted": "ERPEC26-03",
   "phaseInProgress": "ERPEC26-04",
   "status": "partial-awaiting-external-validation",
-  "updatedAt": "2026-12-03T17:10:17.259Z",
+  "updatedAt": "2026-12-03T17:20:49.366Z",
   "filesModified": [
     ".dockerignore",
     ".github/CODEX_CONTEXT.md",
@@ -424,6 +424,7 @@
     "docs/evidencias/AuditLock.before-DCI26-05-20261203T162215Z.json",
     "docs/evidencias/AuditLock.before-DCI26-06-20261203T165745Z.json",
     "docs/evidencias/AuditLock.before-DCI26-06-R1-20261203T171017Z.json",
+    "docs/evidencias/AuditLock.before-DCI26-06-R2-20261203T172049Z.json",
     "docs/evidencias/AuditLock.before-DEUEC26-00-20261201T155053Z.json",
     "docs/evidencias/AuditLock.before-DEUEC26-01-20261201T161157Z.json",
     "docs/evidencias/AuditLock.before-DEUEC26-02-20261201T161929Z.json",
@@ -934,7 +935,9 @@
     "DCI26-06: test-governance 6/6, test-project-state 6/6, verify-project-state, versiones de 31 módulos, matriz DI25, DI06 11 casos, ejecutor demo 7, runner Linux 3, git diff --check",
     "DCI26-06: barrido de texto y secretos sin mojibake propio ni secretos reales; H12, H13 y H14 corregidos",
     "DCI26-06-R1: CI 47157101955 del SHA 8411887 aprobó gobierno, suite Linux y ambos perfiles; falló solo pip-audit por CVE-2026-141555 en lxml-html-clean 0.4.5",
-    "DCI26-06-R1: pin 0.4.7 en requirements-linux.lock y requirements-windows.txt; validación pendiente de la integración continua de este cambio"
+    "DCI26-06-R1: pin 0.4.7 en requirements-linux.lock y requirements-windows.txt; validación pendiente de la integración continua de este cambio",
+    "DCI26-06-R2: CI 47159504913 del SHA c918261 aprobó sus cinco trabajos (gobierno, suite Linux, pip-audit sin vulnerabilidades, perfiles customer y controller)",
+    "DCI26-06-R2: main avanzó por avance rápido de 43f2ca0 a c918261 y se confirmó en origin"
   ],
   "pendingChecks": [
     "OP24: eliminar 6 carpetas .cache/windows/recoveries/*/data con permisos de Windows (takeown/icacls como administrador)",
@@ -969,17 +972,15 @@
     "DEUEC26: Sandbox DEUNA Negocios devolvió 401 en payment/info (revisión móvil R5); validar credenciales y punto de venta con DEUNA",
     "DEUEC26: registrar URL HTTPS del webhook y su encabezado propio en el Portal de Negocios; estado final de payment/info y campos sin confirmar",
     "DEUEC26: confirmar por escrito tarjetas ecommerce, comisiones, abono y host de producción; producción requiere autorización específica",
-    "DEUEC26: confirmar la CI del SHA con soupsieve 4.1.4 (suite integrada y auditoria de dependencias)",
     "DEUEC26-S1: apuntar la ruta pruebas.erpsk.com del tunel al 8199 (fundador); cargar credenciales de Sandbox y punto de venta en Configurar DEUNA; registrar el webhook en el Portal de Negocios",
     "DCI26: la visibilidad pública del repositorio requiere decisión del titular",
     "DCI26: instalar o actualizar módulos en las instancias vivas requiere autorización y respaldo previo",
     "DCI26: conectar SKNOMINA, SINKRONET Facturador u otros orígenes en sus propios repositorios y validar de extremo a extremo",
-    "DCI26: confirmar la integración continua del SHA publicado y el avance de main",
     "DCI26: actualizar el entorno local .venv a lxml-html-clean 0.4.7 y reiniciar las instancias vivas con autorización"
   ],
   "fileHashes": {
     ".dockerignore": "4c0b680af42a8153b876fff7bd76491ae9b48690cd682bd3bdd6ec57f2ab01e1",
-    ".github/CODEX_CONTEXT.md": "162500faddd811bb04f7ff83b0b8cda99220404b87f6d43ecb4ed5a921938b4f",
+    ".github/CODEX_CONTEXT.md": "a9069570951c55e3401aa52c3d2ba11826e7f37be739b827bb5c9ce568ab17ea",
     ".github/prompts/ERPEC26-CM28-00.md": "22026ef94ee92d6cbd3306513c1f86f517862838a658a69b6d9a873dfb6535eb",
     ".github/prompts/ERPEC26-CM28-A.md": "72db6c0389e4ffd864dc16d72dd79796ec7894ac28b865edb203f47068fc24f1",
     ".github/prompts/ERPEC26-CM28-B.md": "8cd1b691fd940304c9b5cf4290ae828a29b3d2be71e0fda0605143d5d150ea0f",
@@ -1365,7 +1366,7 @@
     "docs/PLAN_HAIKY_CANALES_PAGO_DEUNA_DEUEC26.md": "6071b0ff34a877bc0a74a5d5d84183cba8d285b39469aef89572e7321a6d271b",
     "docs/PLAN_HAIKY_COMERCIAL_MODULOS_ACTIVOS_CM28.md": "9a81bc9baf0135eb399aa680e5ab01ff08edc4fa4a2113842efa8bcfc774b897",
     "docs/PLAN_HAIKY_CONTRASTE_DIAGNOSTICO_DC02.md": "3191e128c87c8a60809b8a6be22000dfdbc864baa55d82ec1c38df746acde588",
-    "docs/PLAN_HAIKY_DIAGNOSTICO_COBROS_INTEGRACIONES_DCI26.md": "1c3bcfe8e00c126e293b25ee7f8a7fc6b39c81a4eb21fdc45836d0bffed43354",
+    "docs/PLAN_HAIKY_DIAGNOSTICO_COBROS_INTEGRACIONES_DCI26.md": "f7af89fa83fd0eff063e8a09686edd3a5a5ab552f6ca7b03ff35070ba7ac8a88",
     "docs/PLAN_HAIKY_DIAGNOSTICO_INTEGRAL_DI06.md": "0b88287a8bc2b6ef0a761e17e5747373bcc57020f9e6d628bd7b0c5fa651f75d",
     "docs/PLAN_HAIKY_DIAGNOSTICO_MEJORA_DI25.md": "1337eecd21e1b3139b8f8a5c88737888da4b09667c29882888adb559292ee259",
     "docs/PLAN_HAIKY_DIAGNOSTICO_MEJORA_DI26.md": "b46d6cf2c28958762256824b855999ecbccfc78c3db60054980413b6f4bd11fc",
@@ -1396,6 +1397,7 @@
     "docs/evidencias/AuditLock.before-DCI26-05-20261203T162215Z.json": "7ea9e068d194d0bf271900e5c642c2fa4250e453404cbccc801e7eee58cbb26d",
     "docs/evidencias/AuditLock.before-DCI26-06-20261203T165745Z.json": "bb2009b22c216f237b8173e4a194d44cf48e79f0592152d151e375a7789483e7",
     "docs/evidencias/AuditLock.before-DCI26-06-R1-20261203T171017Z.json": "228bfcb8ed2c0f680eb97e7d91e350419f2f359d2360a645085b1b6380f33708",
+    "docs/evidencias/AuditLock.before-DCI26-06-R2-20261203T172049Z.json": "3ad64ca9c96ea7a5f0aef9198a098378808927c78b3c10afcf2f788b84be1cf0",
     "docs/evidencias/AuditLock.before-DEUEC26-00-20261201T155053Z.json": "68f378ac503313a38c1a1c1174fee1a7858f5ceff670e2b9407b9786ad724fb9",
     "docs/evidencias/AuditLock.before-DEUEC26-01-20261201T161157Z.json": "c71acbb9120153230bfdecdea4d79c9be9c07134bbd9b3117801eb353d684cfe",
     "docs/evidencias/AuditLock.before-DEUEC26-02-20261201T161929Z.json": "5be44a8b73c19e2163b96f5323c87c9b99e9be8f804b4d041fbaa7d34dcb62a6",
@@ -1545,7 +1547,7 @@
     "docs/evidencias/DCI26/fase-03.json": "3505ee303f6964a6dec42edabe82236e13fef0ed0472c6aabd3dbb8c44f48f43",
     "docs/evidencias/DCI26/fase-04.json": "2fee896e2b82cf78ad9440e36d298838c238746749bd59ec77a535d028883a14",
     "docs/evidencias/DCI26/fase-05.json": "e5ab3dd7ea529fb2038d1e9a9937e6d678ccd58c6b4124087f2301efdffc8654",
-    "docs/evidencias/DCI26/fase-06.json": "a5608b81e2855ad764122d38ca68afcd315a7dceb7cb41c0fbb01c6d9424f0a2",
+    "docs/evidencias/DCI26/fase-06.json": "d978e2e98c5d8c3f8ad515bd0cf3bb49a683c07792e14731f13fb4a9e283f40d",
     "docs/evidencias/DCI26/linea-base.json": "3c3bafc70fec5f4cea5a4ef06f4b7292e33eb600f36bf397ada99773983bb90b",
     "docs/evidencias/DEUEC26/DEUEC26-01.json": "464934a7662bed2ae3a2ab0c86be52d6165b4c56dc1bbc6d90abf5cff1c2379c",
     "docs/evidencias/DEUEC26/DEUEC26-02.json": "02ac60f375fece3b57f45d40a88c8a59063482241ed90c0c472d3e18a7454ad6",
@@ -1685,9 +1687,9 @@
     "scripts/verify-project-state.cjs": "4671c3dbe483e52241dd83e840c6e0ed2901891d46ea61b9043f877af1027c73",
     "scripts/verify-rdep-dimm.py": "cfac718f167e7a1ba68d703dfbb71d288e346798bad388948e2a05535fd8724e"
   },
-  "previousAuditLockSnapshot": "docs/evidencias/AuditLock.before-DCI26-06-R1-20261203T171017Z.json",
-  "previousAuditLockHash": "228bfcb8ed2c0f680eb97e7d91e350419f2f359d2360a645085b1b6380f33708",
-  "signature": "d204c4cc08381383539eda395b5bdf544cc3628f2260284085ff5058140e2422",
+  "previousAuditLockSnapshot": "docs/evidencias/AuditLock.before-DCI26-06-R2-20261203T172049Z.json",
+  "previousAuditLockHash": "3ad64ca9c96ea7a5f0aef9198a098378808927c78b3c10afcf2f788b84be1cf0",
+  "signature": "a56c5cba535b2a43bb1ee82dbfb1ceffb77f2a5b08711c2a0f8050c37f51a28a",
   "taxProcess": {
     "phaseCompleted": "TX08",
     "status": "conciliacion-tarifas-instalada-verificada",
@@ -1863,6 +1865,7 @@
     "evidence": "docs/evidencias/DCI26/fase-06.json",
     "phaseInProgress": null,
     "nextPhase": null,
-    "status": "completed-local-external-validation-pending"
+    "status": "completed-local-external-validation-pending",
+    "publication": "main en c918261 con CI 47159504913 aprobado; cierre documental posterior"
   }
 }

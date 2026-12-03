@@ -50,6 +50,22 @@
       ],
       "failed": "auditoría de dependencias: CVE-2026-141555 en lxml-html-clean 0.4.5, corregido en 0.4.7",
       "action": "pin 0.4.7 en requirements-linux.lock y requirements-windows.txt; se verifica en la integración continua; el entorno local .venv no se actualizó"
+    },
+    {
+      "run": 47159504913,
+      "commit": "c918261",
+      "result": "success",
+      "passed": [
+        "gobierno",
+        "suite integrada Linux",
+        "auditoría de dependencias sin vulnerabilidades conocidas",
+        "perfil customer",
+        "perfil controller"
+      ]
     }
-  ]
+  ],
+  "publication": {
+    "main": "avance rápido de 43f2ca0 a c918261 (199 commits), sin reescribir historia",
+    "date": "2026-12-03"
+  }
 }
