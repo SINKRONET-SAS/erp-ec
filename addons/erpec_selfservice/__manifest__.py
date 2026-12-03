@@ -1,6 +1,6 @@
 {
     'name': 'ERP EC · Autoservicio de altas',
-    'version': '18.0.2.2.0',
+    'version': '18.0.2.2.1',
     'license': 'Other proprietary',
     'author': 'SINKRONET S.A.S.',
     'depends': ['erpec_payphone', 'portal', 'auth_signup', 'website'],

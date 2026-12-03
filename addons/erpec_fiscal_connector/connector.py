@@ -6,6 +6,7 @@ import uuid
 from datetime import timedelta
 from urllib.parse import urlsplit, quote
 import requests
+from psycopg2 import errors as pg_errors
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError, UserError
 from odoo.addons.erpec_secrets import secret_store
@@ -272,7 +273,18 @@ class Job(models.Model):
     def _cron_process(self):
         jobs = self.search([('state','in',['queued','waiting','retry']), '|', ('next_attempt','=',False), ('next_attempt','<=',fields.Datetime.now())], limit=10)
         for job in jobs:
-            job.action_process()
+            try:
+                with self.env.cr.savepoint():
+                    job.action_process()
+            except (pg_errors.SerializationFailure, pg_errors.DeadlockDetected):
+                raise
+            except Exception as error:
+                # Se revierte solo este trabajo y el lote continúa; no se publican cuerpos, claves ni detalles del proveedor.
+                job.invalidate_recordset()
+                job._save(state='blocked', attempts=job.attempts + 1, next_attempt=False,
+                          message='Error interno. Revisa el registro con la correlación antes de reabrir: ' + job.correlation_id)
+                _logger.error('Trabajo fiscal detenido code=FISCAL_TRABAJO_ERROR statusCode=500 correlationId=%s userId=%s exceptionType=%s',
+                              job.correlation_id, self.env.uid, type(error).__name__)
 
 
 class Move(models.Model):

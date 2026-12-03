@@ -130,7 +130,11 @@ class SelfserviceRequest(models.Model):
             if not previous or previous.customer_id!=customer or not previous.activated_at:
                 raise ValidationError('Selecciona el contrato autorizado que deseas renovar.')
             pending=self.search([('customer_id','=',customer.id),('subscription_id.renewal_of_id','=',previous.id)],limit=1)
-            if pending and pending.payment_id.state!='canceled':
+            if pending and pending.gateway_payment().state!='canceled':
+                # Una renovación pendiente de otro canal se informa: devolverla sería sustituir la elección en silencio.
+                if pending.gateway!=gateway:
+                    raise UserError('Ya existe una renovación pendiente de este contrato con pago por %s. '
+                        'Continúala desde Mi servicio; no se creó otro cobro.'%pending.gateway_label())
                 return pending
         else:
             customer=self.env['erpec.customer'].create({'name':values['company_name'],'vat':values['company_vat'],

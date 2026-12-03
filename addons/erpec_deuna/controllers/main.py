@@ -84,7 +84,8 @@ class DeunaController(http.Controller):
         length = request.httprequest.content_length
         if length is not None and length > MAX_BODY:
             return answer(413, {'success': False})
-        raw = request.httprequest.get_data(cache=False)
+        # El cuerpo se conserva: si hay un fallo de serialización, Odoo repite la petición y debe poder releerlo.
+        raw = request.httprequest.get_data(cache=True)
         if len(raw) > MAX_BODY:
             return answer(413, {'success': False})
         try:

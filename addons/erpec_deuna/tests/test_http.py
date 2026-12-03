@@ -3,15 +3,23 @@ import json
 from datetime import timedelta
 from unittest.mock import patch
 
+from psycopg2 import errorcodes, errors
+
 from odoo import fields
 from odoo.exceptions import ValidationError
 from odoo.tests import HttpCase, tagged
 
+from odoo.addons.erpec_deuna.models.payment import Payment
 from odoo.addons.erpec_deuna.models.provider import Provider
 
 from .common import API_KEY, API_SECRET, POINT_OF_SALE, PUBLIC_URL, WEBHOOK_SECRET
 
 PAYER = 'Persona Sintética Ordenante'
+
+
+class ConcurrentUpdate(errors.SerializationFailure):
+    """Fallo de serialización simulado con el código que PostgreSQL informaría."""
+    pgcode = errorcodes.SERIALIZATION_FAILURE
 
 
 @tagged('post_install', '-at_install')
@@ -88,6 +96,24 @@ class TestDeunaHttp(HttpCase):
             self.assertEqual(self.post(body=self.notification(internalTransactionReference=reference)).status_code, 400, reference)
         self.assertEqual(self.post(raw=json.dumps(self.notification(padding='x' * 20000))).status_code, 413)
         self.assertEqual(self.payment.state, 'prepared')
+
+    def test_notification_survives_the_automatic_retry_for_concurrent_updates(self):
+        """Odoo repite la petición ante un fallo de serialización: el cuerpo debe seguir disponible en el segundo intento."""
+        self.prepare()
+        attempts = []
+        original = Payment._notify
+
+        def flaky(payment):
+            attempts.append(payment.id)
+            if len(attempts) == 1:
+                raise ConcurrentUpdate('fallo de serialización simulado')
+            return original(payment)
+
+        with patch.object(Payment, '_notify', flaky), patch.object(Provider, '_request', return_value=self.info()):
+            response = self.post()
+        self.assertEqual(len(attempts), 2, 'la petición debe reintentarse una vez')
+        self.assertEqual((response.status_code, response.json()), (200, {'success': True, 'stage': 'APPROVED'}))
+        self.assertEqual(self.payment.state, 'approved')
 
     def test_non_success_notification_never_consults_or_activates(self):
         self.prepare()

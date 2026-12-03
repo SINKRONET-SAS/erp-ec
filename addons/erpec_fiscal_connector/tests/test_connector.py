@@ -28,6 +28,25 @@ class FiscalConnectorCase(TransactionCase):
     def result(self, job, status='invoice_requested', **values):
         return dict({'contractVersion':'1.0','source':'CUSTOM','externalReference':job.external_reference,'idempotencyKey':job.external_reference,'estado':status,'facturaId':'8001','numero':'001-001-000000777','claveAcceso':'0'*23+'1'+'0'*25,'rawStatus':'AUTORIZADA' if status=='invoice_authorized' else 'PENDIENTE_FIRMA','xmlUrl':None,'rideUrl':None},**values)
 
+    def test_cron_isolates_an_unexpected_failure_and_continues_the_batch(self):
+        healthy = self.job()
+        other = self.move.copy({'invoice_date': '2026-09-10', 'date': '2026-09-10', 'ec_fiscal_payment_code': '20'})
+        other.l10n_latam_document_number = '001-001-000000124'
+        other.action_post()
+        broken = self.env['erpec.fiscal.job'].browse(other.action_queue_fiscal()['res_id'])
+
+        def capabilities(connection, correlation):
+            if correlation == broken.correlation_id:
+                raise RuntimeError('fallo inesperado simulado')
+
+        with patch.object(type(self.connection), '_capabilities', capabilities),                 patch.object(type(self.connection), '_request', side_effect=[None, self.result(healthy)]):
+            self.env['erpec.fiscal.job']._cron_process()
+        self.assertEqual(healthy.state, 'waiting', 'el trabajo sano debe procesarse aunque otro falle')
+        self.assertEqual(broken.state, 'blocked')
+        self.assertEqual(broken.attempts, 1)
+        self.assertIn(broken.correlation_id, broken.message)
+        self.assertNotIn('fallo inesperado simulado', broken.message)
+
     def test_queue_duplicate_snapshot(self):
         job=self.job(); reference=job.external_reference
         self.assertEqual(self.job(),job)

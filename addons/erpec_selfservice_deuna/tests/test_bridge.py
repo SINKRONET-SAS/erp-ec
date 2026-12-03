@@ -2,7 +2,7 @@
 from unittest.mock import patch
 
 from lxml import html
-from odoo import Command
+from odoo import Command, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests.common import HttpCase, TransactionCase, new_test_user, tagged
 
@@ -109,6 +109,31 @@ class TestBridge(TransactionCase):
         self.assertEqual(request.state, 'awaiting_payment')
         request.payment_id._update({'state': 'canceled'})
         self.assertEqual(request.state, 'failed')
+
+    def activated_signup(self, login):
+        """Alta propia con el contrato marcado como activado, base para solicitar renovaciones."""
+        owner = new_test_user(self.env, login=login, groups='base.group_portal')
+        with patch.object(self.env.cr, 'commit', return_value=None):
+            first = self.signups._create_signup(dict(SIGNUP_VALUES, plan_id=self.plan.id), owner_user=owner)
+        models.Model.write(first.subscription_id.sudo(), {'activated_at': fields.Datetime.now()})
+        return owner, first
+
+    def renewal(self, owner, first, **values):
+        with patch.object(self.env.cr, 'commit', return_value=None):
+            return self.signups._create_signup(dict(SIGNUP_VALUES, plan_id=self.plan.id, **values), owner_user=owner,
+                                               customer=first.customer_id, previous=first.subscription_id)
+
+    def test_pending_renewal_of_another_channel_is_reported_not_substituted(self):
+        self.plan.write({'fiscal_reviewed': True,
+                         'option_ids': [Command.create({'capability_id': self.env.ref('erpec_suite.capability_assets').id})]})
+        for number, (pending_gateway, chosen, label) in enumerate((('deuna', 'payphone', 'DEUNA'), ('payphone', 'deuna', 'PayPhone'))):
+            owner, first = self.activated_signup('renovacion_canal_%d' % number)
+            pending = self.renewal(owner, first, gateway=pending_gateway)
+            before = self.counts()
+            with self.assertRaisesRegex(UserError, 'renovación pendiente.*%s' % label), self.cr.savepoint():
+                self.renewal(owner, first, gateway=chosen)
+            self.assertEqual(before, self.counts(), 'no debe crear contrato ni cobro en el otro canal')
+            self.assertEqual(self.renewal(owner, first, gateway=pending_gateway), pending)
 
     def test_request_form_and_list_views_load(self):
         for view_type in ('form', 'list'):

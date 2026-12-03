@@ -1,0 +1,38 @@
+{
+  "plan": "DCI26",
+  "phase": "DCI26-01",
+  "date": "2026-12-03",
+  "reproduction": {
+    "H1": "la prueba nueva falló antes de corregir: la petición no llegó a un segundo intento válido",
+    "H2": "la prueba nueva falló antes de corregir: no se informó la renovación pendiente de otro canal",
+    "H3": "la prueba nueva terminó en error antes de corregir: el fallo inesperado abortó el lote"
+  },
+  "afterFix": {
+    "command": "scripts/verify-deuna.py",
+    "modules": [
+      "erpec_provision",
+      "erpec_payphone",
+      "erpec_selfservice",
+      "erpec_deuna",
+      "erpec_selfservice_deuna",
+      "erpec_fiscal_connector"
+    ],
+    "tests": 160,
+    "failed": 0,
+    "testsPerModule": {
+      "erpec_deuna": "76",
+      "erpec_fiscal_connector": "22",
+      "erpec_payphone": "32",
+      "erpec_provision": "4",
+      "erpec_selfservice": "43",
+      "erpec_selfservice_deuna": "19"
+    },
+    "database": "temporal, eliminada"
+  },
+  "changes": [
+    "erpec_deuna: el webhook conserva el cuerpo para el reintento automático",
+    "erpec_selfservice: la renovación pendiente de otro canal se informa y no crea cobro",
+    "erpec_fiscal_connector: savepoint por trabajo; el fallo inesperado queda en revisión con correlationId"
+  ],
+  "limits": "respuestas simuladas; sin llamadas a servicios externos; instancias vivas sin reiniciar ni actualizar"
+}
