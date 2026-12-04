@@ -1,0 +1,24 @@
+<odoo>
+  <template id="licenses_page" name="ERP EC: licencias y créditos">
+    <t t-call="web.frontend_layout">
+      <t t-set="title">ERP EC · Licencias y créditos</t>
+      <t t-set="no_header" t-value="True"/>
+      <t t-set="no_footer" t-value="True"/>
+      <main class="container py-5 erpec_licenses" style="max-width: 760px;">
+        <h1>Licencias y créditos</h1>
+        <p><strong>ERP EC</strong> es un producto de SINKRONET S.A.S. construido sobre Odoo Community 18.
+          No es una suscripción a Odoo: usar ERP EC no requiere contratar ningún plan ni cuenta de Odoo.</p>
+        <h2 class="h4 mt-4">Núcleo de código abierto</h2>
+        <p>Odoo Community 18. Copyright © Odoo S.A. y colaboradores. Distribuido bajo la
+          <a href="https://www.gnu.org/licenses/lgpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU Lesser General Public License v3</a>,
+          que remite además a la <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU GPL v3</a>.</p>
+        <p>Código fuente de la versión utilizada:
+          <a t-att-href="core_source" target="_blank" rel="noopener noreferrer">revisión <t t-out="core_commit"/></a>.</p>
+        <h2 class="h4 mt-4">Otros componentes</h2>
+        <p>Cada módulo y biblioteca conserva su propia licencia y sus avisos de autoría.</p>
+        <p class="text-muted small">Odoo es una marca de Odoo S.A. Su mención identifica el software de origen y no implica afiliación ni respaldo.</p>
+        <p><a href="/web/login">Volver al acceso</a></p>
+      </main>
+    </t>
+  </template>
+</odoo>

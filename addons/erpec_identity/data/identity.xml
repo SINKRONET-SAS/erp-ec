@@ -1,0 +1,3 @@
+<odoo>
+  <function model="erpec.identity" name="_apply"/>
+</odoo>

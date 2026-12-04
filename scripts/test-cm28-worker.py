@@ -52,6 +52,7 @@ def main():
         shell('token='+repr(token)+'\npassword='+repr(password)+'\n'+"""from odoo.exceptions import AccessError
 rights=env['erpec.tenant.entitlement'].search([])
 assert rights.snapshot['users']==2
+assert env['res.users']._get_signup_invitation_scope()=='b2b', 'La instancia admite registro público'
 partner=env['res.partner']._get_partner_from_token(token)
 assert partner and partner==env.ref('base.user_admin').partner_id
 env['res.users'].signup({'password':password},token=token)

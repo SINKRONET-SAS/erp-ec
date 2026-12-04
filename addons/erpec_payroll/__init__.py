@@ -1,5 +1,10 @@
 from . import models
+# Orden de registro: el mismo que tenían las clases cuando vivían en models.py.
+from . import period
+from . import line
+from . import balances
 from . import annex_rdep
+from . import annex_rdep_report
 from . import tax_review
 from . import reports
 from .hooks import post_init_hook

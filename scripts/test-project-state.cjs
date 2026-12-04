@@ -18,4 +18,7 @@ test('rechaza licencia restringida en localización auditada', () => {
   const audit = JSON.parse(read('docs/evidencias/community-audit.json')); audit.requiredModules.l10n_ec.license = 'OPL-1';
   assert.throws(() => verifyProjectState(override('docs/evidencias/community-audit.json', JSON.stringify(audit))), /no acreditada/);
 });
+test('rechaza un documento al que ningún otro enlaza', () => assert.throws(
+  () => verifyProjectState(file => file === 'docs/HUERFANO.md' ? Buffer.from('# Sin enlaces') : read(file), ['docs/HUERFANO.md']),
+  /sin enlace entrante: docs\/HUERFANO\.md/));
 test('rechaza BOM en documentación vigente', () => assert.throws(() => verifyProjectState(override('README.md', '\ufeffTexto')), /UTF-8 inválido/));

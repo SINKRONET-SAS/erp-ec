@@ -4,7 +4,7 @@ Uso (desde la raiz del repositorio):
     python scripts/purge-test-databases.py              # simulacion: solo lista
     python scripts/purge-test-databases.py --ejecutar   # borra bases, roles y carpetas de ensayo
 
-Nunca toca: erpec_fundador, erpec_demo, erpec_a, erpec_b, postgres ni bases con conexiones activas.
+Nunca toca: erpec_fundador, erpec_demo, erpec_a, erpec_b, erpec_produccion, postgres ni bases con conexiones activas.
 Con --ejecutar tambien borra .cache/windows/instances/* y .cache/windows/recoveries/*
 (datos de los ensayos multi-inquilino y de recuperacion, cuyas bases se eliminan).
 """
@@ -20,7 +20,7 @@ from psycopg2 import sql
 ROOT = Path(__file__).resolve().parents[1]
 STATE = ROOT / '.cache' / 'windows'
 EJECUTAR = '--ejecutar' in sys.argv
-PROTEGIDAS = {'erpec_fundador', 'erpec_demo', 'erpec_a', 'erpec_b', 'postgres'}
+PROTEGIDAS = {'erpec_fundador', 'erpec_demo', 'erpec_a', 'erpec_b', 'erpec_produccion', 'postgres'}
 BASES = re.compile(r'(ec_(fiscal_connector|fiscal_documents|manufacturing|operational|operations|recovery|withholding_accounting|deps_upgraded|diag_full|diag_fix|fiscal_sri_full)_?[0-9a-f_]*|ec_[a-z_]+_test|erp_[0-9a-f]{32}|restore_[0-9a-f]{12})$')
 ROLES = re.compile(r'(ec_operational_[0-9a-f]{10}|ec_recovery_[0-9a-f]{10}|erp_[0-9a-f]{32}|erp_tenants|ec_[a-z_]+_test)$')
 

@@ -19,12 +19,15 @@ Solo describe el presente (máximo 8 KB, comprobado por `verify-governance`). La
 
 ## Instancias locales
 
-- `fundador` 8199 (empresa operadora; ejecuta el árbol de trabajo), `demo` 8369 (copia propia de módulos), `a` 8169 y `b` 8170 (árbol de trabajo). Las mantiene la tarea programada «ERPEC Supervisor».
+- `fundador` 8199 (empresa operadora; ejecuta el árbol de trabajo), `demo` 8369 (copia propia de módulos), `a` 8169 y `b` 8170 (árbol de trabajo) y `produccion` 8269 (copia propia, con marca, sin módulos de operador ni registro público). Las mantiene la tarea programada «ERPEC Supervisor», que carga `produccion` al reiniciarse.
+- Registro público cerrado en las cinco instancias (04-12-2026, autorizado en `a`, `demo` y `b`). `a` está publicada en `pruebas.erpsk.com`.
 - Cargan cambios de código al reiniciarse. Instalar, actualizar o reiniciar requiere autorización; la actualización con respaldo y ensayo usa `scripts/install-deuna.py`.
 
 ## Trabajo reciente
 
-- **CAL26** (03-12-2026): contraste de un diagnóstico externo y segunda pasada. Clave maestra creada y rotada de forma atómica, silencios corregidos, dependencias actualizadas en archivo y en `.venv`, mantenimiento del gobierno, «About» corregido e instancias actualizadas con respaldo. Suite integrada: 902 pruebas, 0 fallos, 0 errores, 3 omisiones. [Plan](../docs/PLAN_HAIKY_CALIDAD_CAL26.md) y [contraste](../docs/DIAGNOSTICO_CONTRASTADO_CAL26.md). Publicación en `main` autorizada.
+- **MNT26** (04-12-2026): contraste del diagnóstico actualizado y segunda pasada. Una sola lista de prompts, cuatro archivos grandes divididos sin cambiar definiciones, documentos indexados con compuerta y registro público cerrado en instancias nuevas. Suite integrada: 916 pruebas sin fallos. Commit y push a la rama de trabajo pedidos por el titular. [Plan](../docs/PLAN_HAIKY_MANTENIMIENTO_MNT26.md) y [contraste](../docs/DIAGNOSTICO_CONTRASTADO_MNT26.md).
+- **ID26** (04-12-2026): módulo `erpec_identity` (marca propia y créditos en `/erpec/licencias`) e instancia `produccion`. El prefijo `/odoo` no se cambió. Commit y push a la rama de trabajo pedidos por el titular. [Plan](../docs/PLAN_HAIKY_IDENTIDAD_ID26.md).
+- **CAL26** (03-12-2026): contraste de un diagnóstico externo y segunda pasada. Clave maestra atómica, silencios corregidos, dependencias e instancias actualizadas y «About» corregido. [Plan](../docs/PLAN_HAIKY_CALIDAD_CAL26.md) y [contraste](../docs/DIAGNOSTICO_CONTRASTADO_CAL26.md). Publicación en `main` autorizada.
 - **DCI26** (03-12-2026): cobros DEUNA para facturas e ingreso de checkouts externos; publicado en `main` (`06f2e92`) e instalado en el fundador. [Plan](../docs/PLAN_HAIKY_DIAGNOSTICO_COBROS_INTEGRACIONES_DCI26.md).
 - **Plan maestro ERPEC26**: fases 00–03 completadas y 04 parcial, a la espera de validación externa. [Plan](../docs/PLAN_HAIKY_ERPEC26.md) y [capacidades](../docs/MATRIZ_CAPACIDADES.md).
 
@@ -57,5 +60,7 @@ La lista completa es `pendingChecks` en `.vscode/AuditLock.json`. Dependen del t
 | paymentChannelsDeunaDEUEC26 | DEUEC26-06 | — | completed-local-external-validation-pending | [plan](../docs/PLAN_HAIKY_CANALES_PAGO_DEUNA_DEUEC26.md) |
 | diagnosticIntegrationsDCI26 | DCI26-06 | — | completed-local-external-validation-pending | [plan](../docs/PLAN_HAIKY_DIAGNOSTICO_COBROS_INTEGRACIONES_DCI26.md) |
 | diagnosticQualityCAL26 | CAL26-S1 | — | completed-installed-local | [plan](../docs/PLAN_HAIKY_CALIDAD_CAL26.md) |
+| productIdentityID26 | ID26-00 | — | completed-installed-local | [plan](../docs/PLAN_HAIKY_IDENTIDAD_ID26.md) |
+| maintenanceMNT26 | MNT26-03 | — | completed-publication-authorized | [plan](../docs/PLAN_HAIKY_MANTENIMIENTO_MNT26.md) |
 
 <!-- estado:fin -->
