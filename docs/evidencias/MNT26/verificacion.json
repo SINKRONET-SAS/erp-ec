@@ -1,0 +1,44 @@
+{
+  "fecha": "2026-12-04",
+  "suiteIntegrada": {
+    "pruebas": 916,
+    "fallos": 0,
+    "errores": 0,
+    "omisiones": 3,
+    "base": "ec_integrated_test_b9c5c77984c2",
+    "corridaAnterior": {
+      "fallos": 2,
+      "causa": "con el sitio web instalado la página de licencias respondía 500 y el acceso perdía su enlace",
+      "corregido": true
+    }
+  },
+  "pruebasNode": {
+    "pruebas": 19,
+    "fallos": 0,
+    "alcance": "gobierno y estado del proyecto"
+  },
+  "ensayoDelTrabajador": {
+    "script": "scripts/test-cm28-worker.py",
+    "salida": "copia temporal; la evidencia sellada de CM28 no se sobrescribió",
+    "comprobaRegistroCerrado": true,
+    "resultado": {
+      "phase": "CM28-D",
+      "environment": "base desechable local",
+      "checks": [
+        "Instancia real con activos y un usuario humano; sin contraseña expuesta",
+        "Activación nativa consumida y derechos no editables por ORM",
+        "Autenticación y lectura de activos mediante RPC real",
+        "Retirada de módulo aplicada; historial consultable y alta RPC bloqueada"
+      ],
+      "payments": "ninguno",
+      "emails": "ninguno"
+    }
+  },
+  "desfaseDeEsquema": {
+    "demo": [],
+    "a": [],
+    "b": [],
+    "fundador": [],
+    "produccion": []
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "fecha": "2026-12-04",
+  "instancia": {
+    "nombre": "produccion",
+    "puerto": 8269,
+    "modulosInstalados": 94,
+    "modulosDeOperador": 0,
+    "registroPublico": false,
+    "servidoresDeCorreo": 0,
+    "contrasenaGuardada": false
+  },
+  "revisionEnCopiaDesechable": {
+    "metodo": "navegador integrado sobre una copia de la base, eliminada al terminar",
+    "comprobado": [
+      "acceso sin publicidad y con enlace a licencias",
+      "inicio del producto",
+      "ajustes sin ofertas Enterprise ni enlaces a documentación externa",
+      "aplicaciones sin ofertas de pago",
+      "menú de usuario con licencias y créditos",
+      "portal de una cotización con marca propia y sin enlaces a odoo.com"
+    ],
+    "observado": [
+      "la ayuda de claves API conserva un texto del núcleo que nombra a Odoo",
+      "el registro del service worker falló en el navegador integrado aunque el archivo responde 200"
+    ]
+  },
+  "pendiente": [
+    "prefijo /odoo",
+    "dominio y publicación",
+    "correo saliente",
+    "logotipo y datos de la empresa"
+  ],
+  "actualizacionPosterior": {
+    "respaldo": ".cache/windows/backups/update-produccion-20261204T174016Z",
+    "desfase": [],
+    "acceso": 200,
+    "enlaceDeLicenciasEnAcceso": true,
+    "paginaDeLicencias": 200,
+    "registroPublico": 404,
+    "nombreDeAplicacionInstalable": "ERP EC"
+  }
+}

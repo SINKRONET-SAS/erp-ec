@@ -126,6 +126,7 @@ def _operate_legacy(job):
                 "c=env.company\n"
                 "c.write({'name':" + repr(job['company']) + ",'country_id':env.ref('base.ec').id})\n"
                 "env['account.chart.template'].try_loading('ec',c,install_demo=False)\n"
+                "env['ir.config_parameter'].set_param('auth_signup.invitation_scope','b2b')\n"
                 "lang=env['res.lang'].with_context(active_test=False).search([('code','=','es_EC')],limit=1)\n"
                 "env['base.language.install'].create({'lang_ids':[(6,0,lang.ids)],'overwrite':False}).lang_install()\n"
                 "env.ref('base.user_admin').write({'lang':'es_EC','tz':'America/Guayaquil'})\n"

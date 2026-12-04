@@ -1,0 +1,50 @@
+{
+  "comparadoCon": "3c50164",
+  "python": [
+    {
+      "original": "addons/erpec_payroll/models.py",
+      "bytesAntes": 70699,
+      "despues": {
+        "addons/erpec_payroll/models.py": 15993,
+        "addons/erpec_payroll/period.py": 10019,
+        "addons/erpec_payroll/line.py": 26041,
+        "addons/erpec_payroll/balances.py": 19329
+      },
+      "definiciones": 18,
+      "identicas": true
+    },
+    {
+      "original": "addons/erpec_fiscal_sri/models.py",
+      "bytesAntes": 65346,
+      "despues": {
+        "addons/erpec_fiscal_sri/models.py": 25508,
+        "addons/erpec_fiscal_sri/certificate.py": 10664,
+        "addons/erpec_fiscal_sri/emission.py": 12721,
+        "addons/erpec_fiscal_sri/account_move.py": 17280
+      },
+      "definiciones": 23,
+      "identicas": true
+    },
+    {
+      "original": "addons/erpec_payroll/annex_rdep.py",
+      "bytesAntes": 53903,
+      "despues": {
+        "addons/erpec_payroll/annex_rdep.py": 27776,
+        "addons/erpec_payroll/annex_rdep_report.py": 26372
+      },
+      "definiciones": 19,
+      "identicas": true
+    }
+  ],
+  "datos": {
+    "original": "addons/erpec_workspace/retention_reference_data.xml",
+    "bytesAntes": 80625,
+    "despues": {
+      "addons/erpec_workspace/retention_reference_data.xml": 37182,
+      "addons/erpec_workspace/retention_income_data.xml": 38759,
+      "addons/erpec_workspace/retention_vat_data.xml": 4740
+    },
+    "registros": 131,
+    "identicosYEnOrden": true
+  }
+}

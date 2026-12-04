@@ -1,0 +1,96 @@
+{
+  "fecha": "2026-12-04",
+  "autorizacion": "el titular pidió cerrar el registro público en pruebas.erpsk.com (instancia a) y en la demo",
+  "cambio": {
+    "a": {
+      "parametro": [
+        "b2c",
+        "b2b"
+      ]
+    },
+    "demo": {
+      "parametro": [
+        "b2c",
+        "b2b"
+      ],
+      "sitioWeb1": [
+        "b2c",
+        "b2b"
+      ]
+    }
+  },
+  "reinicios": 0,
+  "comprobacion": {
+    "a": {
+      "registro": 404,
+      "acceso": 200,
+      "enlaceDeRegistro": false,
+      "enlaceDeRecuperacion": true
+    },
+    "demo": {
+      "registro": 404,
+      "acceso": 200,
+      "enlaceDeRegistro": false,
+      "enlaceDeRecuperacion": true
+    },
+    "pruebas.erpsk.com": {
+      "registro": 404,
+      "acceso": 200,
+      "enlaceDeRegistro": false,
+      "enlaceDeRecuperacion": true
+    }
+  },
+  "cuentasPorRegistroPublicoSinModificar": {
+    "a": 1,
+    "demo": 0
+  },
+  "sinCambio": {
+    "b": {
+      "registro": 200,
+      "puerto": 8170
+    }
+  },
+  "reversion": "devolver el parámetro (y el sitio web de la demo) a b2c",
+  "posterior": {
+    "autorizacion": "el titular pidió cerrarlo también en b",
+    "cambio": {
+      "b": {
+        "parametro": [
+          "b2c",
+          "b2b"
+        ]
+      }
+    },
+    "reinicios": 0,
+    "cuentasPorRegistroPublico": {
+      "b": 0
+    },
+    "comprobacion": {
+      "fundador": {
+        "registro": 404,
+        "acceso": 200,
+        "enlaceDeRegistro": false
+      },
+      "demo": {
+        "registro": 404,
+        "acceso": 200,
+        "enlaceDeRegistro": false
+      },
+      "a": {
+        "registro": 404,
+        "acceso": 200,
+        "enlaceDeRegistro": false
+      },
+      "b": {
+        "registro": 404,
+        "acceso": 200,
+        "enlaceDeRegistro": false
+      },
+      "produccion": {
+        "registro": 404,
+        "acceso": 200,
+        "enlaceDeRegistro": false
+      }
+    }
+  }
+}

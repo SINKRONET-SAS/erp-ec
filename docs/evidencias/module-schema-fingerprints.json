@@ -63,6 +63,10 @@
   "schema": "522de7cfd84cdfff88449f81732ce1271a2464cd5b6b3e6d532c7292d5945332",
   "version": "18.0.1.1.1"
  },
+ "erpec_identity": {
+  "schema": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "version": "18.0.1.0.0"
+ },
  "erpec_imports": {
   "schema": "cf3d590448254f032392c63b126cd9abb9ac552b9d80381da101fd913cd65b1f",
   "version": "18.0.1.0.2"

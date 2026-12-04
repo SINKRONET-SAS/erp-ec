@@ -9,6 +9,7 @@ ERP sobre Odoo Community 18 con módulos propios de fiscalidad Ecuador, nómina,
 - [Reglas](RULES.md).
 - [Índice de documentos de operación y diagnóstico](docs/INDICE_DOCUMENTOS.md) y [componentes de terceros](THIRD_PARTY.md).
 - [Contraste y plan CAL26](docs/DIAGNOSTICO_CONTRASTADO_CAL26.md), [plan](docs/PLAN_HAIKY_CALIDAD_CAL26.md) e [historia del contexto](.github/HISTORIAL.md).
+- [Contraste MNT26](docs/DIAGNOSTICO_CONTRASTADO_MNT26.md), [plan de mantenimiento](docs/PLAN_HAIKY_MANTENIMIENTO_MNT26.md) y [identidad propia ID26](docs/PLAN_HAIKY_IDENTIDAD_ID26.md).
 - [Integración de cobros externos](docs/INTEGRACION_CHECKOUT_EXTERNO.md) y [canal DEUNA](docs/DEUNA_LOCAL.md).
 - [Diagnóstico y plan DCI26](docs/PLAN_HAIKY_DIAGNOSTICO_COBROS_INTEGRACIONES_DCI26.md).
 - [Contraste del diagnóstico recibido](docs/DIAGNOSTICO_CONTRASTADO_DC02.md) y [Plan Haiky DC02](docs/PLAN_HAIKY_CONTRASTE_DIAGNOSTICO_DC02.md).

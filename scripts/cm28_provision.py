@@ -93,6 +93,8 @@ company=env.company
 user=env.ref('base.user_admin')
 if payload['new']:
     company.write({'name':payload['name'],'country_id':env.ref('base.ec').id,'street':payload['street']})
+    # Las cuentas se crean por invitación: el núcleo deja el registro público abierto por defecto.
+    env['ir.config_parameter'].set_param('auth_signup.invitation_scope','b2b')
     env['account.chart.template'].try_loading('ec',company,install_demo=False)
     lang=env['res.lang'].with_context(active_test=False).search([('code','=','es_EC')],limit=1)
     env['base.language.install'].create({'lang_ids':[(6,0,lang.ids)],'overwrite':False}).lang_install()

@@ -68,11 +68,11 @@ function verifyGovernance(reader = read, lister = reader === read ? list : null)
     if (!bytes.equals(Buffer.from(text, 'utf8')) || text.startsWith('\ufeff')) throw Error('Codificación inválida: ' + file);
     if (hash(bytes) !== current.fileHashes[file]) throw Error('Entregable modificado sin actualizar evidencia: ' + file);
   }
-  const prompts = Array.from({length: 9}, (_, i) => '.github/prompts/ERPEC26-' + String(i).padStart(2, '0') + '.md');
-  if (current.diagnosticImprovement) {
-    prompts.push(...Array.from({length: 8}, (_, i) => '.github/prompts/ERPEC26-DI25-' + String(i).padStart(2, '0') + '.md'));
-  }
-  const required = new Set([...prompts, ...(current.requiredPrompts || [])]);
+  // El registro del sello es la única lista de prompts exigidos; entre un eslabón y el siguiente no puede encoger.
+  const required = new Set(current.requiredPrompts || []);
+  const before = decode(readSafe(current.previousAuditLockSnapshot), current.previousAuditLockSnapshot);
+  const dropped = (before.requiredPrompts || []).filter(prompt => !required.has(prompt));
+  if (dropped.length) throw Error('El registro de prompts no puede encoger: ' + dropped.join(', '));
   for (const prompt of required) readSafe(prompt);
   if (lister) {
     const unregistered = lister('.github/prompts').filter(name => name.endsWith('.md'))

@@ -1,0 +1,75 @@
+<odoo>
+  <!-- Va dentro del formulario y no del marco: website.login_layout reemplaza el marco completo.
+  priority="91": después de erpec_workspace.product_login (90). -->
+  <template id="login_licenses" inherit_id="web.login" priority="91">
+    <xpath expr="//p[hasclass('erpec_login_help')]" position="after">
+      <p class="small text-center mb-0"><a class="text-muted erpec_login_licenses" href="/erpec/licencias">Licencias y créditos</a></p>
+    </xpath>
+  </template>
+
+  <template id="app_icons_identity" inherit_id="web.webclient_bootstrap" priority="21">
+    <xpath expr="//link[@rel='apple-touch-icon']" position="attributes"><attribute name="href">/erpec_identity/static/img/icon-ios.png</attribute></xpath>
+    <xpath expr="//meta[@name='theme-color']" position="attributes"><attribute name="content">#18384a</attribute></xpath>
+  </template>
+
+  <template id="portal_sidebar_identity" inherit_id="portal.portal_record_sidebar">
+    <xpath expr="//div[@id='sidebar_content']/div[hasclass('mt-5')]" position="replace">
+      <div class="d-none d-lg-block mt-5 small text-center text-muted erpec_portal_identity">
+        ERP EC · SINKRONET<br/><a href="/erpec/licencias" target="_blank">Licencias y créditos</a>
+      </div>
+    </xpath>
+  </template>
+
+  <template id="mail_layout_identity" inherit_id="mail.mail_notification_layout">
+    <xpath expr="//div[span[@id='mail_unfollow']]" position="replace">
+<div t-if="show_footer" style="color: #555555; font-size:11px;">
+    ERP EC · SINKRONET
+    <span id="mail_unfollow">
+        | <a href="/mail/unfollow" style="text-decoration:none; color:#555555;">Dejar de seguir</a>
+    </span>
+</div>
+    </xpath>
+  </template>
+
+  <template id="mail_light_identity" inherit_id="mail.mail_notification_light">
+    <xpath expr="//td[span[@id='mail_unfollow']]" position="replace">
+<td align="center" style="min-width: 590px; font-size:11px; color: #555555;">
+    ERP EC · SINKRONET
+    <span id="mail_unfollow">
+        | <a href="/mail/unfollow" style="text-decoration:none; color:#555555;">Dejar de seguir</a>
+    </span>
+</td>
+    </xpath>
+  </template>
+
+  <template id="reset_password_identity" inherit_id="auth_signup.reset_password_email">
+    <xpath expr="//a[contains(@href, 'odoo.com')]/ancestor::table[1]/ancestor::tr[1]" position="replace"/>
+  </template>
+
+  <template id="new_device_identity" inherit_id="auth_signup.alert_login_new_device">
+    <xpath expr="//a[contains(@href, 'odoo.com')]/ancestor::table[1]/ancestor::tr[1]" position="replace"/>
+  </template>
+
+  <!-- Aplicaciones: no se ofrecen las que exigen la edición de pago. -->
+  <record id="module_form_identity" model="ir.ui.view">
+    <field name="name">erpec.identity.module.form</field>
+    <field name="model">ir.module.module</field>
+    <field name="inherit_id" ref="base.module_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//a[contains(@href, 'odoo.com/pricing')]" position="replace"/>
+    </field>
+  </record>
+  <record id="module_kanban_identity" model="ir.ui.view">
+    <field name="name">erpec.identity.module.kanban</field>
+    <field name="model">ir.module.module</field>
+    <field name="inherit_id" ref="base.module_view_kanban"/>
+    <field name="arch" type="xml">
+      <xpath expr="//a[contains(@href, 'odoo.com/pricing')]" position="replace"/>
+    </field>
+  </record>
+  <record id="base.open_module_tree" model="ir.actions.act_window">
+    <field name="domain">[('to_buy', '=', False)]</field>
+  </record>
+  <record id="base.menu_third_party" model="ir.ui.menu"><field name="active" eval="False"/></record>
+  <record id="base.menu_theme_store" model="ir.ui.menu"><field name="active" eval="False"/></record>
+</odoo>
