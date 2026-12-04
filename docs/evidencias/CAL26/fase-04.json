@@ -1,0 +1,28 @@
+{
+  "plan": "CAL26",
+  "phase": "CAL26-04",
+  "date": "2026-12-03",
+  "suite": {
+    "command": "scripts/test-integrated.py",
+    "tests": 902,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 3,
+    "previous": 894,
+    "database": "ec_integrated_test_eb2d2ecd4a82",
+    "logSha256": "0c66c671a9deaeb64153e5e9aed129be9e9ceda855bef7026fc8ac6bc9e0f6dc",
+    "environment": ".venv sin actualizar"
+  },
+  "secondPass": {
+    "textIntegrity": "1234 archivos de texto; solo señales en XSD oficiales sin cambios",
+    "secrets": "sin patrones de credenciales en archivos ni historial; coincidencias solo con valores sintéticos de pruebas",
+    "diffCheck": "git diff --check sin avisos"
+  },
+  "notDone": [
+    "commit y push",
+    "ejecución en GitHub del flujo modificado",
+    "instalación de dependencias",
+    "reinicio o actualización de instancias",
+    "licencia, visibilidad, «About» y descarte de avisos"
+  ]
+}

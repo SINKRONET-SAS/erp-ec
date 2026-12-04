@@ -1,6 +1,6 @@
-"""Instala en el fundador los módulos nuevos de un plan: ensayo aislado y aplicación con respaldo.
+"""Instala o actualiza en el fundador los módulos de un plan: ensayo aislado y aplicación con respaldo.
 
-Planes: DEUEC26 (canal DEUNA, predeterminado) y DCI26 (cobros externos y DEUNA para facturas).
+Planes: DEUEC26 (canal DEUNA, predeterminado), DCI26 (cobros externos y DEUNA para facturas) y CAL26 (solo actualización).
 
 --rehearse  Respalda la base del fundador, la restaura en una base temporal, instala y actualiza allí, compara los
             asientos contables antes y después, elimina la copia y registra la evidencia. No toca el fundador.
@@ -47,6 +47,7 @@ PLANS = {
                 'menus': ('Configurar DEUNA', 'Pagos DEUNA'), 'reason': 'Instalación DEUNA con respaldo'},
     'DCI26': {'modules': ['erpec_checkout', 'erpec_deuna_invoice'], 'baseline': '8adf18e', 'slug': 'dci26',
               'menus': ('Aplicaciones integradas', 'Checkouts externos'), 'reason': 'Instalación de cobros externos con respaldo'},
+    'CAL26': {'modules': [], 'baseline': '06f2e92', 'slug': 'cal26', 'menus': (), 'reason': 'Actualización de dependencias y módulos con respaldo'},
 }
 PLAN = 'DEUEC26'
 
@@ -146,7 +147,7 @@ def rehearse():
             shutil.copytree(source_store, work / 'data' / 'filestore' / database)
         log = work / 'upgrade.log'
         command = [str(PYTHON), str(ODOO), '-c', str(STATE / INSTANCE / 'odoo.conf'), '-d', database, '--db-filter', '^' + database + '$',
-                   '--data-dir', str(work / 'data'), '-u', ','.join(before['installed_erpec']), '-i', ','.join(plan()['modules']),
+                   '--data-dir', str(work / 'data'), '-u', ','.join(before['installed_erpec']), *install_arguments(),
                    '--stop-after-init', '--no-http', '--max-cron-threads=0', '--http-port', str(free_port()), '--logfile', str(log)]
         result = subprocess.run(command, env=env)
         text = log.read_text(encoding='utf-8', errors='replace') if log.exists() else ''
@@ -176,6 +177,34 @@ def rehearse():
         write_json(evidence_dir() / 'instalacion-fundador-ensayo.json', report)
     print(json.dumps({k: v for k, v in report.items() if k not in ('moduleHashes', 'before', 'after')}, ensure_ascii=False, indent=1))
     return 0 if report['passed'] else 1
+
+
+def install_arguments():
+    """Un plan de solo actualización no pide instalar nada."""
+    return ['-i', ','.join(plan()['modules'])] if plan()['modules'] else []
+
+
+def capabilities_without_key(url):
+    try:
+        with urllib.request.urlopen(url + '/erpec/integrations/v1/capabilities', timeout=30) as response:
+            return {'status': response.status}
+    except urllib.error.HTTPError as error:
+        return {'status': error.code, 'code': json.loads(error.read().decode('utf-8')).get('code')}
+
+
+def verify_update(call, url):
+    """Plan sin módulos nuevos: versiones cargadas iguales a las del código y clave maestra legible para los secretos."""
+    modules = call('ir.module.module', 'search_read', [[('name', '=like', 'erpec\\_%'), ('state', '=', 'installed')]],
+                   {'fields': ['name', 'latest_version', 'installed_version']})
+    wizard = call('erpec.secret.rotation', 'create', [{}])
+    secrets = call('erpec.secret.rotation', 'read', [[wizard], ['pending']])[0]
+    data = {'installedModules': len(modules),
+            'outdatedModules': sorted(m['name'] for m in modules if m['latest_version'] != m['installed_version']),
+            'secretsPendingRotation': secrets['pending'],
+            'deunaEnabled': call('erpec.deuna.provider', 'search_count', [[('enabled', '=', True)]]),
+            'capabilitiesWithoutKey': capabilities_without_key(url)}
+    passed = bool(modules) and not data['outdatedModules'] and data['capabilitiesWithoutKey']['status'] == 401
+    return data, passed
 
 
 def prepare_baseline():
@@ -208,6 +237,8 @@ def rpc_verify(port):
         return proxy.execute_kw(database, uid, password, model, method, args, kw or {})
 
     names = plan()['modules']
+    if not names:
+        return verify_update(call, url)
     modules = {m['name']: m['state'] for m in call('ir.module.module', 'search_read', [[('name', 'in', names)]], {'fields': ['name', 'state']})}
     menus = call('ir.ui.menu', 'search_read', [[('name', 'in', list(plan()['menus']))]], {'fields': ['name']})
     data = {'newModules': modules, 'menus': sorted({m['name'] for m in menus}),
@@ -220,11 +251,7 @@ def rpc_verify(port):
         data['gatewayOptions'] = call('erpec.selfservice.request', 'fields_get', [['gateway']], {'attributes': ['selection']})['gateway']['selection']
     else:
         data['checkoutApplications'] = call('erpec.checkout.app', 'search_count', [[]])
-        try:
-            with urllib.request.urlopen(url + '/erpec/integrations/v1/capabilities', timeout=30) as response:
-                data['capabilitiesWithoutKey'] = {'status': response.status}
-        except urllib.error.HTTPError as error:
-            data['capabilitiesWithoutKey'] = {'status': error.code, 'code': json.loads(error.read().decode('utf-8')).get('code')}
+        data['capabilitiesWithoutKey'] = capabilities_without_key(url)
         passed = passed and data['checkoutApplications'] == 0 and data['capabilitiesWithoutKey']['status'] == 401
     return data, passed
 

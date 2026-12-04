@@ -45,7 +45,7 @@ try:
         if n.startswith('get') or n.startswith('is') or n.startswith('esV'):
             try:
                 if m.getParameterCount() == 0: print('  ', n, '=', str(m.invoke(r))[:300])
-            except Exception as e: pass
+            except Exception as e: print('  ', n, 'no legible:', type(e).__name__)
 except Exception as e:
     print('esquema ERR', type(e).__name__, str(e)[:500])
 # negativo: XML corrupto para demostrar que el validador detecta errores
@@ -57,4 +57,4 @@ for m in r.getClass().getMethods():
     n = str(m.getName())
     if (n.startswith('get') or n.startswith('is')) and m.getParameterCount() == 0 and n != 'getClass':
         try: print('  ', n, '=', str(m.invoke(r))[:400])
-        except Exception: pass
+        except Exception as e: print('  ', n, 'no legible:', type(e).__name__)

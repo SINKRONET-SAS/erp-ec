@@ -1,6 +1,6 @@
 {
     'name': 'ERP EC — Almacén de secretos cifrados',
-    'version': '18.0.2.0.0',
+    'version': '18.0.2.0.1',
     'license': 'Other proprietary',
     'author': 'SINKRONET S.A.S.',
     'summary': 'Cifrado en reposo (Fernet) con clave fuera de la base de datos y rotación de clave, compartido por los módulos con credenciales.',

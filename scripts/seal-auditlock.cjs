@@ -5,6 +5,7 @@
 //                  "requiredPromptsAdd": [...], "set": {"bloque": {"clave": valor}}}
 // Los binarios (png, pdf, xls, xlsx) se registran por manifiesto, no aquí.
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), cp = require('child_process');
+const phaseState = require('./phase-state.cjs');
 
 const root = path.resolve(__dirname, '..');
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
@@ -38,6 +39,21 @@ function assertStableLineEndings(files) {
   }
 }
 
+// Los bloques que cambia este sello, ya combinados con los anteriores.
+function mergedBlocks(previous, changes) {
+  return Object.fromEntries(Object.entries(changes.set || {}).map(([block, values]) => [block, {...(previous[block] || {}), ...values}]));
+}
+
+// Si el gobierno declara el contrato de contexto, su vista de fases se escribe antes de calcular las huellas.
+function writePhaseState(lock) {
+  if (!lock.contextContract) return;
+  const text = fs.readFileSync(path.join(root, phaseState.FILE), 'utf8');
+  const next = phaseState.apply(text, lock);
+  const size = Buffer.byteLength(next, 'utf8');
+  if (size > lock.contextContract.maxBytes) throw Error('El contexto vigente excede ' + lock.contextContract.maxBytes + ' bytes: ' + size);
+  if (next !== text) writeUtf8(phaseState.FILE, next);
+}
+
 function main() {
   const [label, changesPath] = process.argv.slice(2);
   if (!label || !/^[A-Z0-9-]+$/.test(label) || !changesPath) {
@@ -47,7 +63,9 @@ function main() {
   if (!Array.isArray(changes.checks) || !changes.checks.length) throw Error('El sellado exige al menos una validación realizada en "checks".');
   const raw = fs.readFileSync(path.join(root, '.vscode/AuditLock.json'));
   const previous = JSON.parse(raw);
+  const blocks = mergedBlocks(previous, changes);
   assertStableLineEndings([...previous.filesModified, ...changedFiles()]);
+  writePhaseState({...previous, ...blocks});
   const updatedAt = new Date().toISOString();
   const stamp = updatedAt.replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
   const snapshot = 'docs/evidencias/AuditLock.before-' + label + '-' + stamp + '.json';
@@ -71,7 +89,7 @@ function main() {
     signature: hash(Buffer.concat([raw, Buffer.from(updatedAt, 'utf8')])),
   };
   if (changes.requiredPromptsAdd) lock.requiredPrompts = [...new Set([...(previous.requiredPrompts || []), ...changes.requiredPromptsAdd])];
-  for (const [block, values] of Object.entries(changes.set || {})) lock[block] = {...(previous[block] || {}), ...values};
+  Object.assign(lock, blocks);
   writeUtf8('.vscode/AuditLock.json', JSON.stringify(lock, null, 2) + '\n');
   console.log('AuditLock sellado: ' + snapshot + ' | entregables ' + files.length + ' | modificados ' + changed.length);
 }

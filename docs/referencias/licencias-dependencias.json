@@ -1,0 +1,351 @@
+{
+ "queried": "2026-12-03",
+ "source": "metadatos publicados en PyPI para cada versión fijada",
+ "packages": {
+  "asn1crypto": {
+   "version": "1.5.1",
+   "license": "MIT License",
+   "field": "clasificadores"
+  },
+  "attrs": {
+   "version": "26.1.0",
+   "license": "MIT",
+   "field": "license_expression"
+  },
+  "babel": {
+   "version": "2.10.3",
+   "license": "BSD License",
+   "field": "clasificadores"
+  },
+  "beautifulsoup4": {
+   "version": "4.15.0",
+   "license": "MIT License",
+   "field": "clasificadores"
+  },
+  "cbor2": {
+   "version": "6.1.4",
+   "license": "MIT",
+   "field": "license_expression"
+  },
+  "certifi": {
+   "version": "2026.10.18",
+   "license": "Mozilla Public License 2.0 (MPL 2.0)",
+   "field": "clasificadores"
+  },
+  "cffi": {
+   "version": "2.1.1",
+   "license": "MIT-0",
+   "field": "license_expression"
+  },
+  "chardet": {
+   "version": "5.2.0",
+   "license": "GNU Lesser General Public License v2 or later (LGPLv2+)",
+   "field": "clasificadores"
+  },
+  "charset-normalizer": {
+   "version": "3.5.1",
+   "license": "MIT",
+   "field": "campo license"
+  },
+  "colorama": {
+   "version": "0.4.6",
+   "license": "BSD License",
+   "field": "clasificadores"
+  },
+  "cryptography": {
+   "version": "50.0.1",
+   "license": "Apache-2.0 OR BSD-3-Clause",
+   "field": "license_expression"
+  },
+  "decorator": {
+   "version": "5.1.1",
+   "license": "BSD License",
+   "field": "clasificadores"
+  },
+  "docopt": {
+   "version": "0.6.2",
+   "license": "MIT License",
+   "field": "clasificadores"
+  },
+  "docutils": {
+   "version": "0.20.1",
+   "license": "BSD License; GNU General Public License (GPL); Python Software Foundation License; Public Domain",
+   "field": "clasificadores"
+  },
+  "et-xmlfile": {
+   "version": "2.0.0",
+   "license": "MIT License",
+   "field": "clasificadores"
+  },
+  "freezegun": {
+   "version": "1.2.1",
+   "license": "Apache Software License",
+   "field": "clasificadores"
+  },
+  "geoip2": {
+   "version": "2.9.0",
+   "license": "Apache Software License",
+   "field": "clasificadores"
+  },
+  "gevent": {
+   "version": "24.2.1",
+   "license": "MIT License",
+   "field": "clasificadores"
+  },
+  "greenlet": {
+   "version": "3.0.3",
+   "license": "MIT License",
+   "field": "clasificadores"
+  },
+  "idna": {
+   "version": "3.20",
+   "license": "BSD-3-Clause",
+   "field": "license_expression"
+  },
+  "isodate": {
+   "version": "0.7.2",
+   "license": "BSD License",
+   "field": "clasificadores"
+  },
+  "jinja2": {
+   "version": "3.1.6",
+   "license": "BSD License",
+   "field": "clasificadores"
+  },
+  "libsass": {
+   "version": "0.22.0",
+   "license": "MIT License",
+   "field": "clasificadores"
+  },
+  "lxml": {
+   "version": "6.1.3",
+   "license": "BSD-3-Clause",
+   "field": "campo license"
+  },
+  "lxml-html-clean": {
+   "version": "0.4.7",
+   "license": "BSD-3-Clause",
+   "field": "campo license"
+  },
+  "markupsafe": {
+   "version": "2.1.5",
+   "license": "BSD License",
+   "field": "clasificadores"
+  },
+  "maxminddb": {
+   "version": "3.2.0",
+   "license": "Apache-2.0",
+   "field": "license_expression"
+  },
+  "num2words": {
+   "version": "0.5.13",
+   "license": "GNU Library or Lesser General Public License (LGPL)",
+   "field": "clasificadores"
+  },
+  "ofxparse": {
+   "version": "0.21",
+   "license": "MIT License",
+   "field": "clasificadores"
+  },
+  "openpyxl": {
+   "version": "3.1.2",
+   "license": "MIT License",
+   "field": "clasificadores"
+  },
+  "passlib": {
+   "version": "1.7.4",
+   "license": "BSD",
+   "field": "campo license"
+  },
+  "pillow": {
+   "version": "13.0.0",
+   "license": "MIT-CMU",
+   "field": "license_expression"
+  },
+  "platformdirs": {
+   "version": "4.11.8",
+   "license": "MIT",
+   "field": "license_expression"
+  },
+  "polib": {
+   "version": "1.1.1",
+   "license": "MIT License",
+   "field": "clasificadores"
+  },
+  "psutil": {
+   "version": "5.9.8",
+   "license": "BSD License",
+   "field": "clasificadores"
+  },
+  "psycopg2": {
+   "version": "2.9.9",
+   "license": "GNU Library or Lesser General Public License (LGPL)",
+   "field": "clasificadores"
+  },
+  "pyasn1": {
+   "version": "0.6.5",
+   "license": "BSD-2-Clause",
+   "field": "campo license"
+  },
+  "pyasn1-modules": {
+   "version": "0.4.2",
+   "license": "BSD License",
+   "field": "clasificadores"
+  },
+  "pycparser": {
+   "version": "3.0",
+   "license": "BSD-3-Clause",
+   "field": "license_expression"
+  },
+  "pyopenssl": {
+   "version": "26.4.0",
+   "license": "Apache Software License",
+   "field": "clasificadores"
+  },
+  "pypdf": {
+   "version": "6.21.4",
+   "license": "BSD-3-Clause",
+   "field": "license_expression"
+  },
+  "pypiwin32": {
+   "version": "223",
+   "license": null,
+   "field": "texto largo o ausente"
+  },
+  "pypng": {
+   "version": "0.20220715.0",
+   "license": "MIT License",
+   "field": "clasificadores"
+  },
+  "pyserial": {
+   "version": "3.5",
+   "license": "BSD License",
+   "field": "clasificadores"
+  },
+  "python-dateutil": {
+   "version": "2.8.2",
+   "license": "Apache Software License; BSD License",
+   "field": "clasificadores"
+  },
+  "python-ldap": {
+   "version": "3.4.5",
+   "license": "Python Software Foundation License",
+   "field": "clasificadores"
+  },
+  "python-stdnum": {
+   "version": "1.19",
+   "license": "GNU Lesser General Public License v2 or later (LGPLv2+)",
+   "field": "clasificadores"
+  },
+  "pytz": {
+   "version": "2026.3.post1",
+   "license": "MIT License",
+   "field": "clasificadores"
+  },
+  "pyusb": {
+   "version": "1.2.1",
+   "license": "BSD License",
+   "field": "clasificadores"
+  },
+  "pywin32": {
+   "version": "312",
+   "license": "Python Software Foundation License",
+   "field": "clasificadores"
+  },
+  "qrcode": {
+   "version": "7.4.2",
+   "license": "BSD License",
+   "field": "clasificadores"
+  },
+  "reportlab": {
+   "version": "4.1.0",
+   "license": "BSD License",
+   "field": "clasificadores"
+  },
+  "requests": {
+   "version": "2.34.2",
+   "license": "Apache Software License",
+   "field": "clasificadores"
+  },
+  "requests-file": {
+   "version": "3.0.1",
+   "license": "Apache Software License",
+   "field": "clasificadores"
+  },
+  "requests-toolbelt": {
+   "version": "1.0.0",
+   "license": "Apache Software License",
+   "field": "clasificadores"
+  },
+  "rjsmin": {
+   "version": "1.2.0",
+   "license": "Apache License, Version 2.0",
+   "field": "campo license"
+  },
+  "rl-renderpm": {
+   "version": "4.0.3",
+   "license": "BSD License",
+   "field": "clasificadores"
+  },
+  "six": {
+   "version": "1.17.0",
+   "license": "MIT License",
+   "field": "clasificadores"
+  },
+  "soupsieve": {
+   "version": "4.1.4",
+   "license": "MIT",
+   "field": "license_expression"
+  },
+  "typing-extensions": {
+   "version": "4.16.0",
+   "license": "PSF-2.0",
+   "field": "license_expression"
+  },
+  "urllib3": {
+   "version": "2.8.0",
+   "license": "MIT",
+   "field": "license_expression"
+  },
+  "vobject": {
+   "version": "0.9.6.1",
+   "license": "Apache Software License",
+   "field": "clasificadores"
+  },
+  "werkzeug": {
+   "version": "3.1.9",
+   "license": "BSD-3-Clause",
+   "field": "license_expression"
+  },
+  "xlrd": {
+   "version": "2.0.1",
+   "license": "BSD License",
+   "field": "clasificadores"
+  },
+  "xlsxwriter": {
+   "version": "3.1.9",
+   "license": "BSD License",
+   "field": "clasificadores"
+  },
+  "xlwt": {
+   "version": "1.3.0",
+   "license": "BSD License",
+   "field": "clasificadores"
+  },
+  "zeep": {
+   "version": "4.3.3",
+   "license": "MIT License",
+   "field": "clasificadores"
+  },
+  "zope-event": {
+   "version": "6.2",
+   "license": "ZPL-2.1",
+   "field": "license_expression"
+  },
+  "zope-interface": {
+   "version": "8.6",
+   "license": "ZPL-2.1",
+   "field": "license_expression"
+  }
+ }
+}

@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const phaseState = require('./phase-state.cjs');
 const root = path.resolve(__dirname, '..');
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
 
@@ -22,7 +23,16 @@ function read(relative) {
   return fs.readFileSync(absolute);
 }
 
-function verifyGovernance(reader = read) {
+function list(directory) {
+  if (process.argv.includes('--git')) {
+    return require('child_process').execFileSync('git', ['ls-tree', '--name-only', 'HEAD', directory + '/'], { cwd: root, encoding: 'utf8' })
+      .split('\n').filter(Boolean).map(name => path.posix.basename(name));
+  }
+  return fs.readdirSync(safePath(directory));
+}
+
+// `lister` enumera una carpeta; con un lector propio (pruebas) solo se comprueba el registro de prompts si se entrega.
+function verifyGovernance(reader = read, lister = reader === read ? list : null) {
   const readSafe = relative => { safePath(relative); return reader(relative); };
   const decode = (bytes, name) => {
     const text = bytes.toString('utf8');
@@ -62,8 +72,22 @@ function verifyGovernance(reader = read) {
   if (current.diagnosticImprovement) {
     prompts.push(...Array.from({length: 8}, (_, i) => '.github/prompts/ERPEC26-DI25-' + String(i).padStart(2, '0') + '.md'));
   }
-  for (const prompt of new Set([...prompts, ...(current.requiredPrompts || [])])) readSafe(prompt);
-  return {links, prompts: new Set([...prompts, ...(current.requiredPrompts || [])]).size};
+  const required = new Set([...prompts, ...(current.requiredPrompts || [])]);
+  for (const prompt of required) readSafe(prompt);
+  if (lister) {
+    const unregistered = lister('.github/prompts').filter(name => name.endsWith('.md'))
+      .map(name => '.github/prompts/' + name).filter(prompt => !required.has(prompt));
+    if (unregistered.length) throw Error('Prompts sin registrar en requiredPrompts: ' + unregistered.join(', '));
+  }
+  if (current.contextContract) {
+    const bytes = readSafe(phaseState.FILE);
+    if (bytes.length > current.contextContract.maxBytes) {
+      throw Error('El contexto vigente excede ' + current.contextContract.maxBytes + ' bytes: ' + bytes.length);
+    }
+    const text = bytes.toString('utf8');
+    if (phaseState.apply(text, current) !== text) throw Error('La vista de fases del contexto no coincide con el AuditLock');
+  }
+  return {links, prompts: required.size};
 }
 module.exports = {verifyGovernance, safePath};
 if (require.main === module) {

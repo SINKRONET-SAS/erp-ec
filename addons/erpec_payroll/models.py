@@ -1,11 +1,13 @@
 """Períodos, parámetros versionados y asiento nativo; sin llamadas a SKNOMINA."""
 import hashlib
 import json
+import logging
 import uuid
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 from .engine import calculate, validate_parameters
 
+_logger = logging.getLogger(__name__)
 _INTERNAL = object()
 CONCEPTS = [('gross','Ingresos brutos'), ('net','Neto por pagar'), ('personal_iess','IESS personal'), ('tax','Renta por pagar'), ('advances','Anticipos'), ('loans','Préstamos'), ('other_deductions','Otros descuentos'), ('employer_iess','IESS patronal'), ('employer_other','Contribución IECE/SECAP'), ('thirteenth','Décimo tercero acumulado'), ('fourteenth','Décimo cuarto acumulado'), ('vacation','Vacaciones'), ('reserve_iess','Fondo de reserva IESS')]
 # Campos tipados de erpec.payroll.policy que reemplazan la edición manual del JSON de
@@ -77,8 +79,10 @@ class Policy(models.Model):
             try:
                 params = json.loads(json_text or '{}')
             except (ValueError, TypeError):
-                continue
+                params = None
             if not isinstance(params, dict):
+                _logger.warning('Parámetros de nómina ilegibles: los campos del formulario no cambian. code=PAYROLL_PARAMETERS '
+                                'statusCode=422 correlationId=%s userId=%s policy=%s', uuid.uuid4(), self.env.uid, policy.id)
                 continue
             values = {key: params[key] for key in STRUCTURED_PARAMETER_FIELDS if key in params}
             if 'tax_brackets' in params:
@@ -651,6 +655,9 @@ class Line(models.Model):
         self.ensure_one()
         template=self.env.ref('erpec_payroll.payslip_email_template',raise_if_not_found=False)
         if not template:
+            _logger.warning('Falta la plantilla de correo del rol de pago. code=PAYSLIP_TEMPLATE_MISSING statusCode=500 '
+                            'correlationId=%s userId=%s line=%s', uuid.uuid4(), self.env.uid, self.id)
+            self.with_context(_erpec_payroll_token=_INTERNAL).write({'payslip_send_error':'Falta la plantilla de correo del rol de pago. Actualiza el módulo de nómina para restaurarla y reenvía.'})
             return
         if not self.employee_id.work_email:
             self.with_context(_erpec_payroll_token=_INTERNAL).write({'payslip_send_error':'El empleado no tiene correo electrónico de trabajo configurado.'})

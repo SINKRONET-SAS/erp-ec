@@ -1,8 +1,13 @@
 """Asistente de rotación de la clave maestra de secretos: inventario por clave y re-cifrado completo."""
+import logging
+import uuid
+
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 
 from .. import secret_store
+
+_logger = logging.getLogger(__name__)
 
 
 class SecretRotation(models.TransientModel):
@@ -83,6 +88,12 @@ class SecretRotation(models.TransientModel):
             new_id = secret_store.rotate_key_file()
         except secret_store.SecretError as error:
             raise ValidationError(str(error)) from error
+        except OSError as error:
+            correlation = uuid.uuid4()
+            _logger.error('No se pudo escribir la clave nueva. code=SECRET_ROTATION_WRITE statusCode=500 correlationId=%s userId=%s '
+                          'errorType=%s', correlation, self.env.uid, type(error).__name__)
+            raise ValidationError('No se pudo escribir la clave nueva en el directorio de datos; la clave vigente no cambió. '
+                                  'Revisa el espacio y los permisos (referencia %s).' % correlation) from error
         count = self.reencrypt_all()
         self.result = ('Clave nueva %s generada (la anterior quedó en %s solo para descifrar). Re-cifrados %d secretos. '
                        'Cuando compruebes que todo funciona y no queda nada con la clave anterior, puedes retirarla.') % (

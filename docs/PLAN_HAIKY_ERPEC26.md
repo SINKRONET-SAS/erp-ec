@@ -74,3 +74,9 @@ El titular pidió implementar en el ERP los canales de pago DEUNA (DEUNA Negocio
 ## Diagnóstico integral, cobros e integraciones autorizados — 03-12-2026
 
 El titular pidió un diagnóstico integral, el canal DEUNA y la posibilidad de que el ERP EC registre venta, factura y cobranza cuando el pago se cierra en otra aplicación. Complemento DCI26: `docs/PLAN_HAIKY_DIAGNOSTICO_COBROS_INTEGRACIONES_DCI26.md`, diagnóstico en `docs/DIAGNOSTICO_INTEGRAL_DCI26.md` y prompts `ERPEC26-DCI26-00` a `-06`. Es un incremento local: no cierra las fases 04 a 08, no declara homologación ni activa DEUNA, y no modifica los repositorios fuente. Fases 00 a 06 ejecutadas y verificadas localmente; los módulos nuevos quedaron instalados en `fundador` (DCI26-S1) sin activar; quedan pendientes la validación externa de DEUNA y la conexión de las aplicaciones de origen.
+
+## Calidad, mantenimiento y segunda pasada — 03-12-2026
+
+El titular pidió contrastar un diagnóstico adjunto y hacer una segunda pasada. Complemento CAL26: [plan](PLAN_HAIKY_CALIDAD_CAL26.md), [contraste](DIAGNOSTICO_CONTRASTADO_CAL26.md) y prompts `ERPEC26-CAL26-00` a `-04`. No cierra fases maestras, no elige licencia y no despliega.
+
+Resultado: fases CAL26-00 a -04 ejecutadas en local; suite integrada de 902 pruebas sin fallos ni errores y 3 omisiones. Después, con autorización del titular (CAL26-S1), se actualizaron `.venv` y las cuatro instancias locales con respaldo y se publicó en `main`. Sin despliegue externo.

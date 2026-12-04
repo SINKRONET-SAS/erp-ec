@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const entries = ['README.md', 'docs/MATRIZ_CAPACIDADES.md', 'docs/ARQUITECTURA_Y_CONTRATOS.md', 'docs/FACTURACION_LOCAL.md'];
+const entries = ['README.md', 'docs/INDICE_DOCUMENTOS.md', 'docs/MATRIZ_CAPACIDADES.md', 'docs/ARQUITECTURA_Y_CONTRATOS.md', 'docs/FACTURACION_LOCAL.md'];
 
 // Comprueba las entradas vigentes; las evidencias históricas conservan su contexto temporal.
 function verifyProjectState(read = file => fs.readFileSync(path.join(root, file))) {

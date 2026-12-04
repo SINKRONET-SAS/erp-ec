@@ -7,6 +7,8 @@ ERP sobre Odoo Community 18 con módulos propios de fiscalidad Ecuador, nómina,
 - [Arquitectura y autoridades](docs/ARQUITECTURA_Y_CONTRATOS.md).
 - [Contexto de continuidad](.github/CODEX_CONTEXT.md).
 - [Reglas](RULES.md).
+- [Índice de documentos de operación y diagnóstico](docs/INDICE_DOCUMENTOS.md) y [componentes de terceros](THIRD_PARTY.md).
+- [Contraste y plan CAL26](docs/DIAGNOSTICO_CONTRASTADO_CAL26.md), [plan](docs/PLAN_HAIKY_CALIDAD_CAL26.md) e [historia del contexto](.github/HISTORIAL.md).
 - [Integración de cobros externos](docs/INTEGRACION_CHECKOUT_EXTERNO.md) y [canal DEUNA](docs/DEUNA_LOCAL.md).
 - [Diagnóstico y plan DCI26](docs/PLAN_HAIKY_DIAGNOSTICO_COBROS_INTEGRACIONES_DCI26.md).
 - [Contraste del diagnóstico recibido](docs/DIAGNOSTICO_CONTRASTADO_DC02.md) y [Plan Haiky DC02](docs/PLAN_HAIKY_CONTRASTE_DIAGNOSTICO_DC02.md).
@@ -15,6 +17,6 @@ ERP sobre Odoo Community 18 con módulos propios de fiscalidad Ecuador, nómina,
 
 La revisión Community aprobada consta en [upstream.json](upstream.json); su inventario está en [community-audit.json](docs/evidencias/community-audit.json). No se incorporan fuentes Enterprise. La licencia propia requiere decisión del titular; los manifiestos no autorizan redistribución de terceros.
 
-Validación: node scripts/verify-governance.cjs y node scripts/verify-project-state.cjs. La integridad y coherencia documental no sustituyen pruebas funcionales ni acreditan homologación.
+Validación: `node scripts/run-governance-gates.cjs`. La integridad y coherencia documental no sustituyen pruebas funcionales ni acreditan homologación.
 
 Repositorio: https://github.com/SINKRONET-SAS/erp-ec (visibilidad pública al 03-12-2026; el código es propietario y la decisión sobre la visibilidad corresponde al titular, ver [diagnóstico DCI26](docs/DIAGNOSTICO_INTEGRAL_DCI26.md)). Rama de trabajo: codex/erpec26-implementacion; base main.

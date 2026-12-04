@@ -1,0 +1,47 @@
+{
+  "plan": "CAL26",
+  "phase": "CAL26-02",
+  "date": "2026-12-03",
+  "updated": {
+    "certifi": [
+      "2026.7.22",
+      "2026.10.18"
+    ],
+    "maxminddb": [
+      "3.1.1",
+      "3.2.0"
+    ],
+    "pillow": [
+      "12.3.0",
+      "13.0.0"
+    ],
+    "pypdf": [
+      "6.19.0",
+      "6.21.4"
+    ],
+    "Werkzeug": [
+      "3.1.8",
+      "3.1.9"
+    ]
+  },
+  "parity": {
+    "redBefore": "la prueba de los archivos del repositorio fallaba con 5 versiones distintas",
+    "after": "6 pruebas correctas; 62 paquetes Windows y 65 Linux"
+  },
+  "osv": {
+    "queried": "2026-12-03",
+    "requirements-windows.txt": "sin vulnerabilidades conocidas (62)",
+    "requirements-linux.lock": "sin vulnerabilidades conocidas (65)"
+  },
+  "wheels": "PyPI publica distribución para Python 3.12 en Windows de 64 bits o universal para las cinco versiones; no se descargó ningún paquete",
+  "ci": [
+    "permissions: contents: read para todo el flujo",
+    "paridad y sus pruebas en el trabajo de gobierno",
+    "pip-audit sobre ambos archivos"
+  ],
+  "limits": [
+    ".venv conserva las versiones anteriores: nada se instaló y las instancias locales siguen expuestas hasta que se autorice",
+    "Las pruebas locales con las versiones nuevas en Windows no se ejecutaron; Linux ya las usa en la suite de la integración continua",
+    "El flujo modificado no se ha ejecutado en GitHub: requiere push"
+  ]
+}

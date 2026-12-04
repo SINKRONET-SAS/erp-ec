@@ -52,7 +52,7 @@ def extract_nested_jars(dimm_plugins_dir, out_dir):
                             target.write_bytes(archive.read(name))
                         extracted.append(str(target))
         except zipfile.BadZipFile:
-            continue
+            print('Aviso: %s no es un jar legible; se omite.' % jar_path.name, file=sys.stderr)
     return extracted
 
 

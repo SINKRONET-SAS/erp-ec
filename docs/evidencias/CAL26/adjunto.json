@@ -1,0 +1,41 @@
+{
+  "plan": "CAL26",
+  "phase": "CAL26-00",
+  "date": "2026-12-03",
+  "baseline": "main@06f2e92",
+  "attachment": {
+    "name": "sinkro-erp-ecuador.zip",
+    "bytes": 242706,
+    "sha256": "c4de52796f88aa111a8171283d76f0696f8ff0d23668f0fba795685866390c5d",
+    "entries": 140,
+    "handling": "extraído en carpeta temporal aislada; leído; ningún script suyo ejecutado; no se copia al repositorio",
+    "findingListIncluded": false
+  },
+  "measured": {
+    "codexContextBytes": 176938,
+    "exceptWithoutOutcome": 9,
+    "bareReturnGuards": 27,
+    "childModelsWithoutOwnView": 24,
+    "childModelsNotShownAnywhere": 0,
+    "versionedPrompts": 101,
+    "promptsNotRequiredByVerifier": 35,
+    "unreachableDocsByTheirMethod": 92,
+    "unreachableTopLevelDocs": 11,
+    "brokenRelativeLinks": 0,
+    "remoteBranches": [
+      "main",
+      "codex/erpec26-implementacion"
+    ],
+    "recentMainCiMinutes": "entre 8 y 11"
+  },
+  "osv": {
+    "queried": "2026-12-03",
+    "requirements-windows.txt": {
+      "certifi": "2026.7.22",
+      "pillow": "12.3.0",
+      "pypdf": "6.19.0",
+      "Werkzeug": "3.1.8"
+    },
+    "requirements-linux.lock": "sin vulnerabilidades conocidas"
+  }
+}

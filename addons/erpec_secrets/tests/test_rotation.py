@@ -1,8 +1,12 @@
 """Rotación de la clave maestra: identificador de clave, claves anteriores y rotación del archivo de clave."""
 import os
+import stat
 import tempfile
+from contextlib import contextmanager
+from pathlib import Path
 from unittest.mock import patch
 
+from odoo.exceptions import ValidationError
 from odoo.tests import TransactionCase, tagged
 from odoo.tools import config
 
@@ -84,3 +88,75 @@ class RotationCase(TransactionCase):
         with self._env('corta'):
             with self.assertRaisesRegex(secret_store.SecretError, 'al menos'):
                 secret_store.encrypt(b'x', 'ctx')
+
+    @contextmanager
+    def _key_directory(self):
+        """Clave en archivo, en un directorio de datos desechable."""
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {}, clear=False):
+            os.environ.pop('ERPEC_SECRET_KEY', None)
+            os.environ.pop('ERPEC_SECRET_KEY_PREVIOUS', None)
+            with patch.dict(config.options, {'data_dir': directory, 'erpec_secret_key': '', 'erpec_secret_key_previous': ''}):
+                yield Path(directory)
+
+    def test_an_empty_or_truncated_key_file_is_never_used_as_a_key(self):
+        with self._key_directory() as directory:
+            for content in ('', 'corta'):
+                (directory / secret_store.KEY_FILE).write_text(content, encoding='ascii')
+                with self.assertRaisesRegex(secret_store.SecretError, 'al menos'):
+                    secret_store.encrypt(b'dato', 'ctx')
+
+    def test_a_key_created_by_another_process_is_kept(self):
+        original = secret_store.generate_key
+        with self._key_directory() as directory:
+            path = directory / secret_store.KEY_FILE
+
+            def losing_the_race():
+                path.write_text(KEY_A, encoding='ascii')
+                return original()
+
+            with patch.object(secret_store, 'generate_key', losing_the_race):
+                self.assertEqual(secret_store.current_key_id(), secret_store.key_id(KEY_A.encode()))
+            self.assertEqual(path.read_text(encoding='ascii'), KEY_A)
+            self.assertEqual([item.name for item in directory.iterdir()], [secret_store.KEY_FILE])
+
+    def test_key_files_are_born_restricted(self):
+        opened, real_open = {}, os.open
+
+        def spy(path, flags, mode=0o777, **options):
+            if flags & os.O_CREAT:
+                opened[Path(path).name] = mode
+            return real_open(path, flags, mode, **options)
+
+        with self._key_directory() as directory:
+            with patch.object(secret_store.os, 'open', spy):
+                secret_store.current_key_id()
+                secret_store.rotate_key_file()
+            self.assertTrue(opened)
+            self.assertEqual(set(opened.values()), {0o600}, opened)
+            self.assertEqual(sorted(item.name for item in directory.iterdir()),
+                             sorted([secret_store.KEY_FILE, secret_store.PREVIOUS_FILE]))
+            if os.name == 'posix':
+                for item in directory.iterdir():
+                    self.assertEqual(stat.S_IMODE(item.stat().st_mode), 0o600, item.name)
+
+    def test_the_assistant_explains_a_rotation_that_cannot_be_written(self):
+        with self._key_directory():
+            wizard = self.env['erpec.secret.rotation'].create({})
+            before = secret_store.current_key_id()
+            with patch.object(secret_store.os, 'replace', side_effect=OSError('disco lleno')), \
+                    self.assertLogs('odoo.addons.erpec_secrets.models.rotation', 'ERROR') as logs:
+                with self.assertRaisesRegex(ValidationError, 'no cambió'):
+                    wizard.action_generate_and_reencrypt()
+            self.assertIn('SECRET_ROTATION_WRITE', logs.output[0])
+            self.assertEqual(secret_store.current_key_id(), before)
+
+    def test_an_interrupted_rotation_leaves_the_current_key_whole(self):
+        with self._key_directory() as directory:
+            token = secret_store.encrypt(b'dato', 'ctx')
+            before = (directory / secret_store.KEY_FILE).read_text(encoding='ascii')
+            with patch.object(secret_store.os, 'replace', side_effect=OSError('disco lleno')):
+                with self.assertRaisesRegex(OSError, 'disco lleno'):
+                    secret_store.rotate_key_file()
+            self.assertEqual((directory / secret_store.KEY_FILE).read_text(encoding='ascii'), before)
+            self.assertFalse([item.name for item in directory.iterdir() if item.name.endswith('.tmp')])
+            self.assertEqual(secret_store.decrypt(token, 'ctx'), b'dato')

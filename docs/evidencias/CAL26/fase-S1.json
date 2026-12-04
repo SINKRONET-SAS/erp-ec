@@ -1,0 +1,84 @@
+{
+  "plan": "CAL26",
+  "phase": "CAL26-S1",
+  "date": "2026-12-03",
+  "venv": {
+    "updated": {
+      "certifi": [
+        "2026.7.22",
+        "2026.10.18"
+      ],
+      "maxminddb": [
+        "3.1.1",
+        "3.2.0"
+      ],
+      "pillow": [
+        "12.3.0",
+        "13.0.0"
+      ],
+      "pypdf": [
+        "6.19.0",
+        "6.21.4"
+      ],
+      "soupsieve": [
+        "2.9.2",
+        "4.1.4"
+      ],
+      "Werkzeug": [
+        "3.1.8",
+        "3.1.9"
+      ]
+    },
+    "note": "soupsieve ya estaba fijado en 4.1.4 desde DEUEC26-06.R1 pero .venv seguía en 2.9.2; el contraste inicial miró los archivos y no el entorno instalado",
+    "osv": "85 paquetes instalados sin vulnerabilidades conocidas (consulta del 03-12-2026); antes certifi, pillow, pypdf, soupsieve y Werkzeug las tenían",
+    "pipCheck": "sin requisitos rotos",
+    "rollback": ".cache/windows/backups/venv-before-cal26.txt (fuera de Git)"
+  },
+  "suite": {
+    "tests": 902,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 3,
+    "database": "ec_integrated_test_037a5e3a0390",
+    "logSha256": "97c3e2a0bbbe2b85209171af0218f372c399c02c0ae55497f647de4491a73d5d",
+    "comparison": "mismo número de líneas WARNING (192) y ERROR (17) que la ejecución con las versiones anteriores"
+  },
+  "instances": {
+    "fundador": {
+      "rehearsal": "instalacion-fundador-ensayo.json",
+      "apply": "instalacion-fundador.json",
+      "respaldo": ".cache/windows/backups/update-fundador-20261204T001807Z",
+      "accountingUnchanged": true,
+      "modulos": 28
+    },
+    "a": {
+      "respaldo": ".cache/windows/backups/update-a-20261204T001956Z",
+      "modulos": 6,
+      "copiaSincronizada": false,
+      "desfase": "sin desfase"
+    },
+    "b": {
+      "respaldo": ".cache/windows/backups/update-b-20261204T002035Z",
+      "modulos": 3,
+      "copiaSincronizada": false,
+      "desfase": "sin desfase"
+    },
+    "demo": {
+      "respaldo": ".cache/windows/backups/update-demo-20261204T002111Z",
+      "modulos": 25,
+      "copiaSincronizada": true,
+      "desfase": "sin desfase"
+    }
+  },
+  "after": "fundador, demo, a y b responden en su pantalla de acceso, sin módulos pendientes ni errores en el registro; supervisor en su tarea programada",
+  "about": {
+    "before": "ERP Ecuador sobre Odoo Community integrado con SKNOMINA y SINKRONET FACTURADOR",
+    "after": "ERP sobre Odoo Community 18 con localización para Ecuador. Conector de pruebas con SINKRONET Facturador y API de cobros preparada para SKNOMINA y otras aplicaciones."
+  },
+  "untouched": [
+    "licencia propia",
+    "visibilidad del repositorio",
+    "copia de la página de un tercero en las evidencias",
+    "descarte de avisos"
+  ]
+}

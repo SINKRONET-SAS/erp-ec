@@ -1,0 +1,72 @@
+{
+  "phase": "CAL26-S1",
+  "mode": "apply",
+  "instance": "fundador",
+  "respaldo": ".cache/windows/backups/update-fundador-20261204T001807Z",
+  "update": {
+    "instancia": "fundador",
+    "modulos": [
+      "erpec_assets",
+      "erpec_base",
+      "erpec_checkout",
+      "erpec_data_protection",
+      "erpec_deuna",
+      "erpec_deuna_invoice",
+      "erpec_entitlements",
+      "erpec_fiscal_ats",
+      "erpec_fiscal_connector",
+      "erpec_fiscal_documents",
+      "erpec_fiscal_guide_sri",
+      "erpec_fiscal_native",
+      "erpec_fiscal_sri",
+      "erpec_fiscal_withholding_sri",
+      "erpec_imports",
+      "erpec_manufacturing",
+      "erpec_operations",
+      "erpec_payphone",
+      "erpec_payroll",
+      "erpec_provision",
+      "erpec_secrets",
+      "erpec_selfservice",
+      "erpec_selfservice_deuna",
+      "erpec_suite",
+      "erpec_treasury",
+      "erpec_website_entry",
+      "erpec_withholding_accounting",
+      "erpec_workspace"
+    ],
+    "respaldo": ".cache/windows/backups/update-fundador-20261204T001807Z",
+    "copiaSincronizada": false,
+    "desfase": "sin desfase"
+  },
+  "accountingUnchanged": true,
+  "before": {
+    "account_move": 4,
+    "account_move_line": 12,
+    "account_account": 505,
+    "res_partner": 9,
+    "ir_attachment": 743,
+    "account_move_total": "23.00"
+  },
+  "after": {
+    "account_move": 4,
+    "account_move_line": 12,
+    "account_account": 505,
+    "res_partner": 9,
+    "ir_attachment": 743,
+    "account_move_total": "23.00"
+  },
+  "verification": {
+    "installedModules": 28,
+    "outdatedModules": [],
+    "secretsPendingRotation": 0,
+    "deunaEnabled": 0,
+    "capabilitiesWithoutKey": {
+      "status": 401,
+      "code": "API_KEY_INVALID"
+    }
+  },
+  "autoservicioHttp": 200,
+  "passed": true,
+  "rollback": "scripts/restore-cm28-instance.py --report <este informe> (con --apply para ejecutar); claves y respaldos fuera de Git"
+}

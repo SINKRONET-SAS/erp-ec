@@ -1,0 +1,38 @@
+{
+  "plan": "CAL26",
+  "phase": "CAL26-03",
+  "date": "2026-12-03",
+  "history": {
+    "source": ".github/CODEX_CONTEXT.md en 06f2e92",
+    "bytes": 176938,
+    "sha256": "62b69dabf4721d4b5526f2deb5759d811a74c11c1e5e51d2fb5573cddcfc0189",
+    "copiedLiterally": true,
+    "destination": ".github/HISTORIAL.md"
+  },
+  "context": {
+    "maxBytes": 8192,
+    "stateView": "generada por el sellador desde el AuditLock y comprobada por el verificador"
+  },
+  "prompts": {
+    "registeredNow": 35,
+    "unregisteredRejected": true
+  },
+  "gates": {
+    "runner": "scripts/run-governance-gates.cjs",
+    "usedByCi": true,
+    "governanceTests": 10,
+    "projectStateTests": 6
+  },
+  "thirdParty": {
+    "document": "THIRD_PARTY.md",
+    "licenseRecord": "docs/referencias/licencias-dependencias.json",
+    "packages": 69,
+    "ownLicense": "sin elegir; decisión del titular",
+    "legalOpinion": false
+  },
+  "index": "docs/INDICE_DOCUMENTOS.md enlaza los 11 documentos sin enlace; enlazado desde el README y comprobado por verify-project-state",
+  "limits": [
+    "Los metadatos de PyPI no sustituyen la revisión de cada licencia",
+    "El flujo de integración continua modificado no se ha ejecutado: requiere push"
+  ]
+}

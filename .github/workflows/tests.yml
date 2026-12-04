@@ -5,6 +5,9 @@ on:
     branches: [main, 'codex/**']
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   gobierno:
     runs-on: ubuntu-24.04
@@ -13,14 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node scripts/verify-governance.cjs --git
-      - run: node --test scripts/test-governance.cjs
-      - run: node scripts/verify-project-state.cjs
-      - run: node --test scripts/test-project-state.cjs
-      - run: python scripts/test-di25-demo-runner.py
-      - run: python scripts/render-di25-matrix.py --check
-      - run: python scripts/check-module-versions.py --check
-      - run: python scripts/test-di06-calculations.py
+      - run: node scripts/run-governance-gates.cjs --git
 
   suite-linux:
     name: Suite integrada (imagen sin fuentes montadas)
@@ -61,7 +57,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: pip-audit sobre el lock de producción
+      - name: pip-audit sobre el lock de producción y las dependencias de Windows
         run: |
           pip install pip-audit
           pip-audit -r deployment/linux/requirements-linux.lock --no-deps --disable-pip
+          pip-audit -r requirements-windows.txt --no-deps --disable-pip

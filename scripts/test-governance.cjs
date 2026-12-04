@@ -27,3 +27,37 @@ test('rechaza entregable alterado',()=>{const x=fixture();x.files.set('example.m
 test('rechaza prompt faltante',()=>{const x=fixture();x.files.delete('.github/prompts/ERPEC26-DI25-07.md');assert.throws(()=>verifyGovernance(x.read),/Ausente/);});
 test('rechaza rutas externas y separadores alternativos',()=>{for(const p of ['../secreto','C:/secreto','docs/../secreto','docs\\..\\secreto'])assert.throws(()=>safePath(p));});
 test('rechaza enlace circular incluso sin firma válida',()=>{const x=fixture();const p='.vscode/AuditLock.json';const l=JSON.parse(x.files.get(p));l.previousAuditLockSnapshot=p;x.files.set(p,encode(l));assert.throws(()=>verifyGovernance(x.read),/predecesor|Ciclo/);});
+const phaseState = require('./phase-state.cjs');
+const promptNames = files => directory => [...files.keys()].filter(name => name.startsWith(directory + '/')).map(name => name.slice(directory.length + 1));
+const relock = (x, change) => { const p='.vscode/AuditLock.json'; const lock=JSON.parse(x.files.get(p)); change(lock); x.files.set(p, encode(lock)); return lock; };
+test('rechaza un prompt sin registrar', () => {
+  const x=fixture();
+  assert.equal(verifyGovernance(x.read, promptNames(x.files)).prompts, 17);
+  x.files.set('.github/prompts/ERPEC26-XX-01.md', Buffer.from('Prompt'));
+  assert.throws(() => verifyGovernance(x.read, promptNames(x.files)), /sin registrar.*XX-01/);
+  relock(x, lock => { lock.requiredPrompts=['.github/prompts/ERPEC26-XX-01.md']; });
+  assert.equal(verifyGovernance(x.read, promptNames(x.files)).prompts, 18);
+});
+test('exige que la vista de fases del contexto coincida con el AuditLock', () => {
+  const x=fixture();
+  const lock=relock(x, value => { value.contextContract={maxBytes:4096}; value.bloqueUno={phaseCompleted:'A1', plan:'docs/PLAN.md'}; });
+  const context = text => x.files.set(phaseState.FILE, Buffer.from(text));
+  context(phaseState.apply('# Contexto\n\n' + phaseState.render({}) + '\n', lock));
+  assert.equal(verifyGovernance(x.read).links, 2);
+  relock(x, value => { value.bloqueUno.phaseCompleted='A2'; });
+  assert.throws(() => verifyGovernance(x.read), /vista de fases/);
+  context('# Sin marcas\n');
+  assert.throws(() => verifyGovernance(x.read), /marcas de estado/);
+});
+test('rechaza un contexto vigente demasiado grande', () => {
+  const x=fixture();
+  const lock=relock(x, value => { value.contextContract={maxBytes:100}; });
+  x.files.set(phaseState.FILE, Buffer.from(phaseState.render(lock)));
+  assert.throws(() => verifyGovernance(x.read), /excede 100 bytes/);
+});
+test('la vista de fases no depende de fechas ni contadores', () => {
+  const lock={planCode:'P', phaseCompleted:'P-1', updatedAt:'2026-01-01T00:00:00Z', uno:{phaseCompleted:'U-1', phaseInProgress:'none', status:'a|b'}};
+  const view=phaseState.render(lock);
+  assert.equal(view, phaseState.render({...lock, updatedAt:'2027-01-01T00:00:00Z', validationChecks:['x']}));
+  assert.match(view, /\| uno \| U-1 \| — \| a\\\|b \| — \|/);
+});

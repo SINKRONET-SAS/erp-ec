@@ -15,6 +15,7 @@ import subprocess
 import sys
 import time
 import urllib.request
+import uuid
 from pathlib import Path
 
 import psutil
@@ -89,8 +90,11 @@ def stop(name):
     for process in instance_processes(name):
         try:
             process.kill()
-        except psutil.Error:
-            pass
+        except psutil.NoSuchProcess:
+            log('instancia %s: el proceso %d ya había terminado' % (name, process.pid))
+        except psutil.Error as error:
+            log('instancia %s: no se pudo detener el proceso %d code=SUPERVISOR_KILL statusCode=500 correlationId=%s userId=sistema errorType=%s'
+                % (name, process.pid, uuid.uuid4(), type(error).__name__))
     time.sleep(3)
 
 
@@ -146,8 +150,9 @@ def main():
             if psutil.pid_exists(int(LOCK.read_text())) and 'supervisor-windows' in ' '.join(psutil.Process(int(LOCK.read_text())).cmdline()):
                 print('El supervisor ya está en ejecución')
                 return 1
-        except (ValueError, psutil.Error):
-            pass
+        except (ValueError, psutil.Error) as error:
+            log('bloqueo anterior no verificable; este supervisor toma el relevo code=SUPERVISOR_LOCK statusCode=409 correlationId=%s userId=sistema errorType=%s'
+                % (uuid.uuid4(), type(error).__name__))
     LOCK.write_text(str(psutil.Process().pid), encoding='ascii')
     log('supervisor iniciado')
     try:

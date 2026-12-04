@@ -1,0 +1,49 @@
+{
+  "plan": "CAL26",
+  "phase": "CAL26-01",
+  "date": "2026-12-03",
+  "corrected": {
+    "N1": "la clave leída del archivo se valida; vacía, truncada o no ASCII se rechaza con instrucción de restaurar",
+    "N2": "creación completa en borrador con permiso 0600 y publicación sin pisar la de otro proceso",
+    "N3": "rotación con borradores restringidos y reemplazo atómico; el asistente explica el fallo de escritura con referencia",
+    "silencios": [
+      "parámetros de nómina ilegibles",
+      "rol de pago sin plantilla de correo",
+      "correo saliente a medio configurar y puerto ilegible",
+      "detención de procesos y bloqueo del supervisor",
+      "lectura de propiedades en verificadores DIMM"
+    ]
+  },
+  "redTests": {
+    "before": "7 pruebas nuevas fallaban de 20 en erpec_secrets y la clase de correo del rol, sin la corrección"
+  },
+  "run": {
+    "modules": [
+      "erpec_secrets",
+      "erpec_payroll",
+      "erpec_fiscal_sri",
+      "erpec_payphone"
+    ],
+    "tests": 384,
+    "failed": 1,
+    "errors": 0,
+    "testsPerModule": {
+      "erpec_secrets": 15,
+      "erpec_payroll": 282,
+      "erpec_fiscal_sri": 134,
+      "erpec_payphone": 33
+    },
+    "logSha256": "355bbcb3001dc2fcd5b21b8cbe13ec0a9a68b1c9770b6cd69dc4900a405fac56",
+    "onlyFailure": "FiscalConcurrencyCase exige la base desechable del ejecutor integrado; se ejecuta en la suite completa de CAL26-04",
+    "note": "el límite de tiempo de la consola cortó el ejecutor; Odoo terminó y su registro está completo; la base temporal se eliminó a mano"
+  },
+  "codeqlReview": {
+    "secret_store.py": "archivo de claves necesario; ahora nace restringido",
+    "create-test-issuer.cjs": "falso positivo: se imprime una cantidad",
+    "seed-ui-acceptance.py": "intencional en copia aislada y carpeta ignorada por Git"
+  },
+  "limits": [
+    "Las instancias locales cargan el cambio solo al reiniciarse; no se reiniciaron",
+    "En Windows el modo 0600 no sustituye los permisos NTFS del directorio de datos"
+  ]
+}

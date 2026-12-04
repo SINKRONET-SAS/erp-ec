@@ -7,10 +7,13 @@ render_html a propósito bajo --test-tags (ver ir_actions_report.py:1011) porque
 corre con --no-http y wkhtmltopdf no puede resolver sus activos internos. La generación de
 PDF real del adjunto se verifica aparte, contra la demo (HTTP activo)."""
 import json
+import os
+from unittest.mock import patch
 
 from odoo.tests import TransactionCase, tagged
 
 from ..demo_parameters import PARAMS
+from ..hooks import configure_mail_server_from_env
 
 
 @tagged('post_install', '-at_install')
@@ -95,3 +98,26 @@ class PayslipEmailCase(TransactionCase):
         self.assertTrue(first_mail)
         line.action_resend_payslip()
         self.assertTrue(line.payslip_mail_id)
+
+    def test_a_missing_template_is_recorded_in_the_payslip(self):
+        period, _employee = self._make_period({'name': 'Sin plantilla', 'work_email': 'sin.plantilla@ejemplo-ensayo.test'})
+        self.env.ref('erpec_payroll.payslip_email_template').unlink()
+        period.action_close()
+        line = period.line_ids
+        self.assertFalse(line.payslip_mail_id)
+        self.assertIn('plantilla de correo', line.payslip_send_error or '')
+
+    def test_a_partial_mail_configuration_is_reported_without_secrets(self):
+        servers = self.env['ir.mail_server'].search_count([])
+        values = {'EMAIL_HOST': 'smtp.ejemplo.test', 'EMAIL_USER': 'envio@ejemplo.test', 'EMAIL_PASS': ''}
+        with patch.dict(os.environ, values), self.assertLogs('odoo.addons.erpec_payroll.hooks', 'WARNING') as logs:
+            configure_mail_server_from_env(self.env)
+        self.assertIn('EMAIL_PASS', logs.output[0])
+        self.assertNotIn('smtp.ejemplo.test', logs.output[0])
+        self.assertEqual(self.env['ir.mail_server'].search_count([]), servers)
+
+    def test_unreadable_parameters_are_reported(self):
+        draft = self.policy.copy({'name': 'SINTETICA-ILEGIBLE', 'year': 2098})
+        with self.assertLogs('odoo.addons.erpec_payroll.models', 'WARNING') as logs:
+            draft.parameters = 'no es JSON'
+        self.assertIn('PAYROLL_PARAMETERS', logs.output[0])

@@ -81,7 +81,7 @@
  },
  "erpec_payroll": {
   "schema": "ba16439d0f602e439834df4e0f9108e94f2f194512f5c2f52f561245345db550",
-  "version": "18.0.1.15.2"
+  "version": "18.0.1.15.3"
  },
  "erpec_provision": {
   "schema": "8ccb1d1cf7dd09188c1e41ded378c699d1f4869f454fef3bf92ab1265fd180be",
@@ -93,7 +93,7 @@
  },
  "erpec_secrets": {
   "schema": "3dfa520653ee1d0d2714e7ddb265cbbdf324e2725dd74fea3f95618fbcf57ca1",
-  "version": "18.0.2.0.0"
+  "version": "18.0.2.0.1"
  },
  "erpec_selfservice": {
   "schema": "bcc5d6dffca23b72c746d3b6cad8d3dc2ca13238bc8dec3869e3d69015603b75",

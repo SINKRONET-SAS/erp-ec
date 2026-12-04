@@ -7,6 +7,10 @@ directorio de datos, data_dir). Claves ANTERIORES (solo para descifrar durante u
 
 Formato del texto cifrado: `v2:<id de clave>:<token Fernet>`; el id (8 hex de SHA-256 de la clave maestra) permite saber con
 qué clave se cifró sin descifrar. Se leen también los `v1:` antiguos (sin id: se prueban todas las claves conocidas).
+
+Los archivos de clave nacen con permiso solo para su propietario y se crean o reemplazan completos: nunca se usa uno vacío
+o truncado.
+
 De cada clave maestra se deriva (HKDF-SHA256) una clave por contexto (registro y campo): un texto cifrado copiado a otro
 registro no se descifra. Fernet (AES-128-CBC + HMAC-SHA256) autentica: cualquier alteración se detecta.
 
@@ -18,7 +22,9 @@ Límite honesto: no protege contra alguien con acceso al servidor en ejecución.
 se cifró un secreto, no se puede recuperar y hay que volver a cargarlo."""
 import base64
 import hashlib
+import logging
 import os
+import uuid
 from pathlib import Path
 
 from cryptography.fernet import Fernet, InvalidToken
@@ -26,6 +32,8 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 from odoo.tools import config
+
+_logger = logging.getLogger(__name__)
 
 LEGACY_PREFIX = 'v1:'
 PREFIX = 'v2:'
@@ -78,12 +86,46 @@ def _master_key():
         return _validated(value)
     path = _directory() / KEY_FILE
     if not path.exists():
-        path.write_text(generate_key(), encoding='ascii')
+        _create_key_file(path)
+    try:
+        return _validated(path.read_text(encoding='ascii'))
+    except ValueError as error:
+        raise SecretError('El archivo %s no contiene una clave válida (una clave maestra debe tener al menos %d caracteres ASCII). '
+                          'Restáuralo desde su respaldo.' % (KEY_FILE, MIN_KEY_LENGTH)) from error
+
+
+def _draft(path):
+    return path.with_name('%s.%s.tmp' % (path.name, uuid.uuid4().hex))
+
+
+def _write_new(path, text):
+    """Crea `path`, que no debe existir, ya con permiso solo para su propietario (sin intervalo legible por otros)."""
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, 'w', encoding='ascii', newline='') as handle:
+        handle.write(text)
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
+def _create_key_file(path):
+    """Genera la clave en el archivo sin pisar la que otro proceso haya creado entretanto: se escribe completa en un
+    borrador y se publica con un enlace, que falla si el destino ya existe."""
+    key = generate_key()
+    draft = _draft(path)
+    try:
+        _write_new(draft, key)
         try:
-            os.chmod(path, 0o600)
-        except OSError:
-            pass
-    return path.read_text(encoding='ascii').strip().encode('ascii')
+            os.link(draft, path)
+        except OSError as error:
+            # Otro proceso ya creó el destino, o el sistema de archivos no admite enlaces: la escritura exclusiva distingue ambos.
+            _logger.info('No se publicó la clave con un enlace (%s); se intenta la escritura exclusiva. code=SECRET_KEY_LINK '
+                         'statusCode=200 correlationId=%s userId=sistema', type(error).__name__, uuid.uuid4())
+            _write_new(path, key)
+    except FileExistsError:
+        _logger.info('Otro proceso creó la clave maestra; se usa la suya. code=SECRET_KEY_CONCURRENT statusCode=200 '
+                     'correlationId=%s userId=sistema', uuid.uuid4())
+    finally:
+        draft.unlink(missing_ok=True)
 
 
 def _previous_keys():
@@ -162,13 +204,20 @@ def rotate_key_file():
     old = _master_key().decode('ascii')
     directory = _directory()
     previous = directory / PREVIOUS_FILE
-    with open(previous, 'a', encoding='ascii') as handle:
-        handle.write(old + '\n')
+    history = previous.read_text(encoding='ascii') if previous.exists() else ''
+    if history and not history.endswith('\n'):
+        history += '\n'
+    # Primero la lista de anteriores: si la rotación se interrumpe entre ambos reemplazos, la clave vigente sigue completa.
+    pending = [(_draft(target), target, content) for target, content in
+               ((previous, history + old + '\n'), (directory / KEY_FILE, generate_key()))]
     try:
-        os.chmod(previous, 0o600)
-    except OSError:
-        pass
-    (directory / KEY_FILE).write_text(generate_key(), encoding='ascii')
+        for draft, _target, content in pending:
+            _write_new(draft, content)
+        for draft, target, _content in pending:
+            os.replace(draft, target)
+    finally:
+        for draft, _target, _content in pending:
+            draft.unlink(missing_ok=True)
     return current_key_id()
 
 

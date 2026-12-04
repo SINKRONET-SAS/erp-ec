@@ -18,10 +18,15 @@ mailTransportConfig.js) -- el titular puede reutilizar exactamente las mismas cr
 convención ya usadas allí en Render, sin inventar un esquema nuevo. Sin esas variables
 presentes en el entorno del proceso (el caso normal en una máquina de desarrollo o en una
 instancia recién aprovisionada sin secretos configurados en la plataforma de despliegue), no
-se toca nada -- el correo sigue solo encolándose, nunca se envía de verdad."""
+se toca nada -- el correo sigue solo encolándose, nunca se envía de verdad. Una configuración a
+medias o un puerto ilegible se avisan en el registro, sin escribir valores."""
+import logging
 import os
+import uuid
 
 from .parameters_ec2026 import PARAMS, SOURCES
+
+_logger = logging.getLogger(__name__)
 
 SEED_YEAR = 2026
 MAIL_SERVER_NAME = 'SINKRONET (EMAIL_* del entorno)'
@@ -77,12 +82,18 @@ def configure_mail_server_from_env(env):
     host = os.environ.get('EMAIL_HOST', '').strip()
     user = os.environ.get('EMAIL_USER', '').strip()
     password = os.environ.get('EMAIL_PASS', '').strip()
-    if not host or not user or not password:
+    missing = [name for name, value in (('EMAIL_HOST', host), ('EMAIL_USER', user), ('EMAIL_PASS', password)) if not value]
+    if missing:
+        if len(missing) < 3:
+            _logger.warning('Correo saliente a medio configurar: falta %s. No se crea el servidor y los correos quedan en cola. '
+                            'code=MAIL_CONFIG_PARTIAL statusCode=422 correlationId=%s userId=%s', ', '.join(missing), uuid.uuid4(), env.uid)
         return
     try:
         port = int(os.environ.get('EMAIL_PORT', '587') or '587')
     except ValueError:
         port = 587
+        _logger.warning('EMAIL_PORT no es un número; se usa %s. code=MAIL_CONFIG_PORT statusCode=422 correlationId=%s userId=%s',
+                        port, uuid.uuid4(), env.uid)
     sender = os.environ.get('EMAIL_FROM', '').strip() or user
     secure = os.environ.get('EMAIL_SECURE', 'false').strip().lower() in ('true', '1', 'yes', 'si', 'on')
     values = {
