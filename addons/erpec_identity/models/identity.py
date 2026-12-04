@@ -1,4 +1,5 @@
 import logging
+from urllib.parse import urlsplit
 
 from lxml import html
 
@@ -62,7 +63,8 @@ class ErpecIdentity(models.AbstractModel):
             parameters.set_param('web.web_app_name', PRODUCT_NAME)
         for key in PAID_ENDPOINTS:
             current = parameters.get_param(key)
-            if not current or 'odoo.com' in current:
+            host = urlsplit(current or '').hostname or ''
+            if not current or host == 'odoo.com' or host.endswith('.odoo.com'):
                 parameters.set_param(key, BLOCKED_ENDPOINT)
 
     @api.model
@@ -102,10 +104,9 @@ class ErpecIdentity(models.AbstractModel):
                         renamed[field] = value.replace('Odoo', PRODUCT_NAME)
             for template in localized.search([]):
                 body = str(template.body_html or '')
-                if 'odoo.com' in body:
-                    cleaned = self._strip_promotion(body)
-                    if cleaned is not None:
-                        template.body_html = cleaned
+                cleaned = self._strip_promotion(body) if body.strip() else None
+                if cleaned is not None:
+                    template.body_html = cleaned
 
     @api.model
     def _strip_promotion(self, body):

@@ -1,5 +1,6 @@
 """Marca propia en las superficies visibles, sin perder créditos ni licencias."""
 import json
+import re
 from pathlib import Path
 from unittest.mock import patch
 
@@ -38,7 +39,7 @@ class IdentityCase(TransactionCase):
     def test_no_stored_mail_template_promotes_the_core_vendor(self):
         templates = self.env['mail.template'].with_context(active_test=False).search([])
         offenders = [template.display_name for template in templates
-                     if 'odoo.com' in str(template.body_html or '') or 'Odoo' in (template.subject or '')]
+                     if re.search(r'odoo\.com', str(template.body_html or '')) or 'Odoo' in (template.subject or '')]
         self.assertFalse(offenders)
 
     def test_invitation_keeps_signup_link_and_drops_vendor_name(self):

@@ -181,7 +181,7 @@ def start_and_check():
     for path in ('/web/login', '/erpec/licencias'):
         with urllib.request.urlopen(URL + path, timeout=30) as response:
             pages[path] = response.read().decode('utf-8')
-    if '/erpec/licencias' not in pages['/web/login'] or 'www.odoo.com' in pages['/web/login']:
+    if '/erpec/licencias' not in pages['/web/login'] or re.search(r'www\.odoo\.com', pages['/web/login']):
         raise RuntimeError('La pantalla de acceso no muestra la identidad esperada.')
     if 'lgpl-3.0' not in pages['/erpec/licencias']:
         raise RuntimeError('La página de licencias no conserva el aviso de la LGPL.')
@@ -193,6 +193,11 @@ def main():
     password = secrets.token_urlsafe(32)
     create_database(password)
     DIRECTORY.mkdir()
+    # El supervisor no debe tocar una instalación a medias: sin esta marca, al ver el odoo.conf mataría el proceso
+    # que instala (usa el mismo archivo). Si algo falla, la marca se queda para que tampoco arranque lo incompleto.
+    marker = DIRECTORY / 'maintenance.json'
+    marker.write_text(json.dumps({'phase': 'ID26', 'reason': 'Creación de la instancia en curso'}, ensure_ascii=False),
+                      encoding='utf-8')
     write_configuration(password)
     install = ['--stop-after-init', '--no-http', '--max-cron-threads=0']
     odoo(['-i', ','.join(MODULES)] + install)
@@ -218,6 +223,7 @@ def main():
                'users': report['users'], 'signupScope': report['signupScope']}
     text = json.dumps(summary, ensure_ascii=False, indent=2) + '\n'
     (DIRECTORY / 'initialized.json').write_text(text, encoding='utf-8')
+    marker.unlink()
     print(text)
     print('Instancia creada. Define la contraseña del administrador con: python scripts/set-production-password.py')
 

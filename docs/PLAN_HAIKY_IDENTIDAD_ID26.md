@@ -51,3 +51,5 @@ Detener el proceso de `produccion` y retirar su carpeta, base y rol (solo mientr
 - `produccion` se actualizó con respaldo, sin desfase de esquema: acceso 200 con enlace a licencias, `/erpec/licencias` 200, registro público 404.
 - Evidencia: [revision.json](evidencias/ID26/revision.json). La revisión visual se hizo en una copia desechable, antes de la corrección del sitio web.
 - El titular pidió después el commit y el push a la rama `codex/erpec26-implementacion`.
+- CodeQL señaló en el pull request cuatro comprobaciones de texto sobre el dominio del proveedor (avisos 11 a 14). Ninguna validaba un destino de confianza; se reescribieron para comparar el nombre de host o buscar el texto de forma explícita. 27 pruebas de identidad y sitio web, 0 fallos.
+- La revisión automática del pull request señaló, y se reprodujo con el supervisor real y pasos simulados, que durante la creación de la instancia el supervisor podía matar la instalación. `create-production.py` mantiene ahora la marca de mantenimiento hasta terminar y la conserva si falla. La instancia ya creada no se vio afectada.
