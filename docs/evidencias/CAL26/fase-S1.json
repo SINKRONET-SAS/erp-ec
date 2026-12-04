@@ -80,5 +80,35 @@
     "visibilidad del repositorio",
     "copia de la página de un tercero en las evidencias",
     "descarte de avisos"
-  ]
+  ],
+  "publication": {
+    "commit": "51d3e6e",
+    "branchCi": 47236278713,
+    "mainCi": 47238078983,
+    "mainCodeql": 47237989144,
+    "result": "aprobadas",
+    "linuxSuite": "902 pruebas, 0 fallos, 0 errores",
+    "pipAudit": "sin vulnerabilidades conocidas en ambos archivos",
+    "alerts": {
+      "before": {
+        "dependabot": 63,
+        "codeScanning": 8
+      },
+      "after": {
+        "dependabot": 0,
+        "codeScanning": 5,
+        "secretScanning": 0
+      },
+      "closed": "los 63 de Dependabot, los 4 de permisos del flujo y el de la clave en secret_store.py",
+      "introducedByChange": {
+        "9": "phase-state.cjs no escapaba las barras invertidas: corregido con prueba que fallaba antes",
+        "10": "install-deuna.py imprimía un conteo bajo un nombre que parecía un secreto: renombrado y comprobado contra el fundador"
+      },
+      "remaining": {
+        "8": "contraseña aleatoria de copia de ensayo (intencional)",
+        "2": "falso positivo: conteo de claves activas",
+        "1": "copia de la página de un tercero en evidencias"
+      }
+    }
+  }
 }

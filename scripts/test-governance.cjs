@@ -61,3 +61,7 @@ test('la vista de fases no depende de fechas ni contadores', () => {
   assert.equal(view, phaseState.render({...lock, updatedAt:'2027-01-01T00:00:00Z', validationChecks:['x']}));
   assert.match(view, /\| uno \| U-1 \| — \| a\\\|b \| — \|/);
 });
+test('la vista de fases escapa las barras invertidas antes que las barras verticales', () => {
+  const view=phaseState.render({uno:{phaseCompleted:'A\\|B', status:'c\\d'}});
+  assert.ok(view.includes('| uno | A\\\\\\|B | — | c\\\\d | — |'), view);
+});

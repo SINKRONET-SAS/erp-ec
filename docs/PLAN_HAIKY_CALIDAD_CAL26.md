@@ -77,3 +77,5 @@ El titular pidió corregir los pendientes, verificar y, sin regresiones, publica
 | «About» | Corregido con el texto del contraste |
 
 Sin respuesta del titular, y por tanto sin cambios: licencia propia, visibilidad, copia de la página de un tercero y descarte de avisos. Evidencia: [fase-S1](evidencias/CAL26/fase-S1.json).
+
+Publicación (`51d3e6e`): integración continua aprobada en la rama y en `main`; avisos de Dependabot de 63 a 0 y de análisis de código de 8 a 5. Dos de esos cinco los introdujo este cambio y se corrigen en CAL26-S1.R1; los otros tres esperan decisión del titular.

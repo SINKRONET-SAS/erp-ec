@@ -197,10 +197,10 @@ def verify_update(call, url):
     modules = call('ir.module.module', 'search_read', [[('name', '=like', 'erpec\\_%'), ('state', '=', 'installed')]],
                    {'fields': ['name', 'latest_version', 'installed_version']})
     wizard = call('erpec.secret.rotation', 'create', [{}])
-    secrets = call('erpec.secret.rotation', 'read', [[wizard], ['pending']])[0]
+    inventory = call('erpec.secret.rotation', 'read', [[wizard], ['pending']])[0]
     data = {'installedModules': len(modules),
             'outdatedModules': sorted(m['name'] for m in modules if m['latest_version'] != m['installed_version']),
-            'secretsPendingRotation': secrets['pending'],
+            'rowsPendingRotation': int(inventory['pending']),
             'deunaEnabled': call('erpec.deuna.provider', 'search_count', [[('enabled', '=', True)]]),
             'capabilitiesWithoutKey': capabilities_without_key(url)}
     passed = bool(modules) and not data['outdatedModules'] and data['capabilitiesWithoutKey']['status'] == 401

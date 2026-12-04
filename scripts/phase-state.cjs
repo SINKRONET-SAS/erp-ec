@@ -11,7 +11,7 @@ function plans(lock) {
   return [[(lock.planCode || 'raíz') + ' (raíz)', lock], ...blocks];
 }
 
-const cell = value => (value === undefined || value === null || value === '' || value === 'none' ? '—' : String(value).replace(/\|/g, '\\|'));
+const cell = value => (value === undefined || value === null || value === '' || value === 'none' ? '—' : String(value).replace(/\\/g, '\\\\').replace(/\|/g, '\\|'));
 
 function render(lock) {
   const rows = plans(lock).map(([name, value]) => {
